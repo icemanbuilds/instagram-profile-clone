@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+*.log
+*.pem
+*.key
+.DS_Store
+# Handoff notes and briefs from the build conversation stay local
+BRIEF*.md
+HANDOFF*.md
+NEEDS_USER.md
+# Old local screenshot folders from earlier passes
+verification/
+verification2/
+verification3
