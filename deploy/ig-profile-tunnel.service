@@ -1,0 +1,26 @@
+# HTTPS for the capture service through a Cloudflare quick tunnel.
+# The hostname changes whenever this unit restarts; the current one is written
+# to /run/ig-profile-tunnel/url. A stable alternative is described in DEPLOY.md.
+[Unit]
+Description=Clearday capture HTTPS quick tunnel
+After=network-online.target ig-profile.service
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+RuntimeDirectory=ig-profile-tunnel
+RuntimeDirectoryPreserve=yes
+ExecStartPre=/usr/bin/rm -f /run/ig-profile-tunnel/cloudflared.log /run/ig-profile-tunnel/url
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:0 --logfile /run/ig-profile-tunnel/cloudflared.log --url http://127.0.0.1:8810
+ExecStartPost=/opt/ig-profile/deploy/tunnel-url.sh
+Restart=always
+RestartSec=10
+TimeoutStartSec=90
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

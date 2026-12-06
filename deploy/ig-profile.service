@@ -1,0 +1,50 @@
+# Capture service: one stateless endpoint plus the static app, loopback only.
+# Runs at the lowest CPU and IO priority with a hard memory cap so it never
+# competes with other services on the same machine.
+[Unit]
+Description=Clearday profile preview and stateless capture
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ig-profile
+Group=ig-profile
+WorkingDirectory=/opt/ig-profile
+Environment=PORT=8810
+Environment=HOST=127.0.0.1
+Environment=STATIC_DIR=/opt/ig-profile/public
+Environment=CHROMIUM_PATH=/opt/ig-profile/chromium/chrome-headless-shell
+Environment=CHROMIUM_SANDBOX=1
+Environment=TRUST_PROXY=1
+Environment=MAX_CONCURRENT=1
+Environment=ALLOWED_ORIGINS=https://icemanbuilds.github.io
+Environment=HOME=/var/cache/ig-profile
+# Host-specific values (for example DENY_ADDRESSES with the public IP) go here, outside the repo.
+EnvironmentFile=-/etc/default/ig-profile
+ExecStart=/usr/bin/node /opt/ig-profile/server/server.js
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
+Nice=19
+CPUSchedulingPolicy=batch
+IOSchedulingClass=idle
+CPUWeight=10
+CPUQuota=120%
+MemoryHigh=1100M
+MemoryMax=1400M
+MemorySwapMax=256M
+TasksMax=256
+CacheDirectory=ig-profile
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+NoNewPrivileges=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

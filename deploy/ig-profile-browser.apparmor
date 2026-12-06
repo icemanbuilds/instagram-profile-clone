@@ -1,0 +1,7 @@
+# Ubuntu 24.04 blocks unprivileged user namespaces by default. This profile lets
+# the bundled headless Chromium create its sandbox namespaces and nothing more.
+abi <abi/4.0>,
+include <tunables/global>
+profile ig-profile-browser /opt/ig-profile/chromium/chrome-headless-shell flags=(unconfined) {
+  userns,
+}

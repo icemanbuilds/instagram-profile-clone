@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      # The runner image ships Google Chrome; the capture test renders the bundled fixture with it.
+      - run: npm test
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+      - name: Smoke test the running server
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+          PORT: 4180
+        run: |
+          node server/server.js &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4180/api/health && break; sleep 0.5; done
+          curl -fsS http://127.0.0.1:4180/ | grep -q Clearday
+          curl -fsS http://127.0.0.1:4180/profile.html | grep -q captureForm
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"url":"http://127.0.0.1/"}' http://127.0.0.1:4180/api/capture)" = 400
