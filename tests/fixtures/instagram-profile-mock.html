@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Synthetic stand-in for a logged-in profile page, used only to test the
+     bookmarklet. Written for this project; it copies no markup, styles or assets
+     from Instagram, it only reproduces the parts the bookmarklet reads:
+     og:description, a header with the profile picture and text, and grid links. -->
+<html lang="en"><head><meta charset="utf-8"><title>Clear Day Mock (@clear.day.mock)</title>
+<meta property="og:title" content="Clear Day Mock (@clear.day.mock)">
+<meta property="og:description" content="2,345 Followers, 210 Following, 9 Posts - See photos and videos from Clear Day Mock (@clear.day.mock)">
+<style>body{font:14px system-ui;margin:0} header{display:flex;gap:24px;padding:24px} header img{width:150px;height:150px;border-radius:50%} .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:935px} .grid img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block} a{position:relative}</style>
+</head><body><main>
+<header>
+  <img src="https://scontent.cdninstagram.com/v/t51/avatar.jpg?cors=1" alt="clear.day.mock's profile picture">
+  <section>
+    <h2>clear.day.mock</h2><div><button>Edit profile</button><button>View archive</button></div>
+    <ul><li><span>9</span> posts</li><li><span>2,345</span> followers</li><li><span>210</span> following</li></ul>
+    <div><span>Clear Day Mock</span></div>
+    <h1>Testing the handoff.
+Skies and fields, drawn by code.</h1>
+  </section>
+</header>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+// Half the pictures allow cross-origin reads, half do not, to exercise both paths.
+const types = ['carousel', 'photo', 'reel', 'photo', 'video', 'photo', 'carousel', 'photo', 'photo'];
+for (let i = 1; i <= 9; i++) {
+  const a = document.createElement('a');
+  const t = types[i - 1];
+  a.href = t === 'reel' ? '/reel/MOCK' + i + '/' : '/p/MOCK' + i + '/';
+  const img = document.createElement('img');
+  img.src = 'https://scontent.cdninstagram.com/v/t51/post' + i + '.jpg' + (i <= 5 ? '?cors=1' : '');
+  img.alt = 'Mock post ' + i + ': a drawn landscape';
+  a.append(img);
+  if (t === 'carousel') a.insertAdjacentHTML('beforeend', '<svg aria-label="Carousel" width="20" height="20"></svg>');
+  if (t === 'video') a.insertAdjacentHTML('beforeend', '<svg aria-label="Clip" width="20" height="20"></svg>');
+  document.getElementById('grid').append(a);
+}
+</script></body></html>

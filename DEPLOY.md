@@ -7,7 +7,7 @@ The product has two independent parts:
 
 ## Static app on GitHub Pages
 
-Pages serves the `gh-pages` branch, which holds a copy of `public/` (plus an empty `.nojekyll`). To publish a change: copy `public/` to the root of `gh-pages` and push it.
+Pages serves the `gh-pages` branch, which holds a copy of `public/` (plus an empty `.nojekyll`). To publish a change: copy `public/` to the root of `gh-pages` and push it. The import routes need no server: `public/` alone is the whole app apart from "paste a page address".
 
 Two GitHub Actions workflows are ready in `deploy/github-actions/` (`ci.yml`: check, tests and a server smoke test; `pages.yml`: deploys `public/` on every push). They sit outside `.github/workflows/` because the token used to publish this repo had no `workflow` scope. To turn them on: `git mv deploy/github-actions/*.yml .github/workflows/`, push with a token that has the `workflow` scope, and switch Pages to "GitHub Actions" as its source.
 

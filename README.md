@@ -35,6 +35,20 @@ works offline (service worker)            stores nothing (10 min memory cache on
 
 Cookie and consent banners, fixed chat bubbles and repeated sticky headers are removed before the screenshot.
 
+## Instagram profiles
+
+Instagram refuses captures from servers (login wall or HTTP 429), so pasting an instagram.com address skips the capture and opens a chooser with three routes on **import.html**. All three run entirely in the browser and work with the capture service down.
+
+1. **Screenshots.** Pick screenshots of a profile from the phone gallery. `public/js/gridcut.js` finds the grid with plain pixel analysis: the background colour, the band of picture rows, background-coloured gutter columns that split the width into three equal columns, then gutter rows; partial rows at the screen edge are dropped. The top of the first screenshot becomes the header and the largest disc-shaped blob in it becomes the profile photo. Every box can be dragged or nudged by hand. Tiles that appear in more than one screenshot (overlapping scroll positions) are imported once, matched by an 8x8 colour thumbnail. Tested on rendered screenshots of the sample profile (phone light and dark, desktop), not on real Instagram screenshots.
+2. **Data export ZIP.** The "Download your information" ZIP (JSON or HTML) is opened in the browser by `public/js/zip.js` (a small ZIP reader written for this project, using the built-in `DecompressionStream`; handles ZIP64) and parsed by `public/js/igexport.js`: username, name, bio, website, profile photo, follower and following counts, posts newest first, carousels kept as carousels, reels and videos marked (videos get a still frame). Instagram's escaped UTF-8 text is repaired. **Tested on synthetic exports** built by `scripts/make-synthetic-export.js` to follow Instagram's documented folder layout (current and older), **not on a real export**.
+3. **Bookmarklet (experimental).** Run on your own logged-in profile tab, it reads the grid pictures, types (from the post links and icon labels) and profile text already on the page, opens Clearday in a new tab and hands the data over with `postMessage` (the receiving page accepts messages only from instagram.com origins). Pictures are copied as data where Instagram's image server allows cross-origin reads; otherwise Clearday keeps the picture links, which Instagram expires after a few days. Tested against a synthetic stand-in page served at a real `https://www.instagram.com/...` origin in headless Chromium, not against the live site; Instagram may change its markup or block the handoff at any time.
+
+No route asks for or touches Instagram passwords or cookies. No third-party scraper sites are used: the ones checked (imginn, picuki, picnob, anonyig, dumpor) sit behind bot checks, and bypassing those is out of scope.
+
+## Privacy
+
+Everything you import or upload stays in this browser (IndexedDB and localStorage). Screenshots and export ZIPs are read locally and never uploaded. The only network call the app makes is "paste a page address", which sends that address to the capture service. Pages that may show Instagram picture links send no referrer.
+
 ## Run locally
 
 Needs Node 22+ and a Chromium or Chrome binary.
@@ -52,7 +66,8 @@ Environment variables (all optional): `PORT` (4173), `HOST` (127.0.0.1), `CHROMI
 
 ```bash
 npm run check    # syntax check, no em dashes in the app, no links to the imitated platform
-npm test         # SSRF guard, CORS, rate limits, static serving, and a real capture of tests/fixtures/field-notes.html
+npm test         # SSRF guard, CORS, error codes, rate limits, static serving, a real capture of the fixture article,
+                 # ZIP and export parsing, and all three import routes in headless Chromium
 node scripts/verify.js <base-url> <out-dir> [urls...]   # end-to-end in headless Chromium at 390 and 1440
 ```
 
@@ -74,10 +89,11 @@ public/            static app (GitHub Pages serves this folder)
   index.html       landing
   profile.html     profile preview
   settings.html    editor
+  import.html      Instagram routes: screenshots, data export ZIP, bookmarklet
   js/ css/ img/    no build step
 server/            capture service (server.js, capture.js, regions.js, network.js)
 tests/             node:test suites and the fixture article
-scripts/           check, end-to-end verify, sample image generator, landing demo images
+scripts/           check, end-to-end verify, sample images, landing demo images, synthetic export, test screenshots
 deploy/            systemd units for the capture service and its HTTPS tunnel
 docs/screens/      screenshots from the end-to-end check
 ```

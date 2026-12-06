@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Profile preview · Clearday</title>
 <meta name="description" content="Preview a web page as a profile grid. Edits stay in your browser.">
@@ -46,6 +47,17 @@
     <div class="state-spinner" aria-hidden="true"></div>
     <p id="loadingText">Capturing the page. This takes 5 to 30 seconds.</p>
     <div class="ghost-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div id="walled" class="state state-error walled" hidden role="alert">
+    <p class="state-title">Instagram blocks automated capture</p>
+    <p>Bring your profile in another way:</p>
+    <ul class="routes">
+      <li><a href="import.html#screenshots"><b>From screenshots</b><span>Pick screenshots of your profile; Clearday cuts out the grid.</span></a></li>
+      <li><a href="import.html#export"><b>From your data export</b><span>The ZIP Instagram lets you download. Read in this browser, never uploaded.</span></a></li>
+      <li><a href="import.html#bookmarklet"><b>From your open profile tab</b><span>A bookmarklet you run on your own logged-in profile. Experimental.</span></a></li>
+      <li><a href="settings.html#add"><b>Add photos instead</b><span>Arrange your own pictures by hand.</span></a></li>
+    </ul>
+    <p class="state-actions"><button type="button" class="btn-secondary" data-dismiss-walled>Back to profile</button></p>
   </div>
   <div id="error" class="state state-error" hidden role="alert">
     <p class="state-title" id="errorTitle">Capture failed</p>
