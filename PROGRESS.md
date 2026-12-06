@@ -33,3 +33,16 @@ Verified from outside (Instabox -> public tunnel, Origin https://icemanbuilds.gi
 - httpbin.org/delay/10 -> HTTP 408 {"kind":"timeout"}
 - rate limit -> HTTP 429 JSON with CORS (passes the tunnel intact)
 - Live Pages app in headless Chromium at 390 wide, pasted https://www.instagram.com/natgeo/: shows "Instagram blocks automated capture" with Add photos instead / Open settings / Back to profile, no page errors. Screenshot: docs/screens/bugfix-1/instagram-phone-message.jpg
+
+## ROUTES_2 (2026-12-06, done and verified)
+Instagram import routes, all in the browser, nothing new on Oracle, no LLM, and they work with the capture service down.
+- instagram.com address: no capture request. Shows "Instagram blocks automated capture. Bring your profile in another way:" with screenshots, data export, bookmarklet (experimental) and Add photos instead. Other blocked sites keep the BUGFIX_1 messages.
+- import.html, "Bring a profile in":
+  - Screenshots: public/js/gridcut.js (background colour, picture band, equal three-column gutters, gutter rows, partial rows dropped; header = top of the first screenshot; avatar = largest disc-shaped blob). Drag and nudge editor per screenshot (grid / one post / skip). Repeated tiles across overlapping screenshots are skipped by colour thumbnail (same tile scores 1-2, different tiles 24 or more, threshold 8).
+  - Data export ZIP: public/js/zip.js (own reader: stored, deflate via DecompressionStream, ZIP64) + public/js/igexport.js (JSON and HTML layouts, current and older folders, mojibake repair, profile/bio/link/avatar, follower and following counts, carousels, reels, videos with a still frame). Tested on synthetic exports only (scripts/make-synthetic-export.js), not on a real export; the README says so.
+  - Bookmarklet (experimental): built at runtime, reads the user's own open profile tab, hands the data over with window.open + postMessage. The receiver accepts only instagram.com origins and data: images or https cdninstagram/fbcdn links. Pictures that cannot be copied are kept as links (they expire); pages that may show them send no referrer. It never asks for or touches passwords or cookies.
+- Privacy note in the README: everything stays in the browser.
+- Tests: tests/igexport.test.js (5, Node) and tests/import.browser.test.js (6, headless Chromium: grid detection on phone/dark/desktop screenshots, screenshot import with dedupe, both export layouts, the Instagram chooser, the bookmarklet handoff with and without CORS). npm test 29/29.
+- Published: main pushed, gh-pages republished (build "built").
+- Verified on the live Pages app at 390 and 1440 (scripts/verify-routes.js, docs/screens/routes-2/): chooser with 0 capture requests; screenshot import 9 posts (6 repeats skipped), header and avatar set; export import reel, carousel 2, video, photo, carousel 3, photo, 128 followers; bookmarklet 9 posts handed from https://www.instagram.com to https://icemanbuilds.github.io. No page errors.
+- Not tested: real Instagram screenshots, a real export, the bookmarklet on the live instagram.com site.
