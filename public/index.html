@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clearday: see any web page as a profile grid</title>
+<meta name="description" content="Paste a link. Clearday photographs the page, keeps its top as your header and lays the rest out as a three-column profile grid you can edit in your browser.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Sans&family=Hedvig+Letters+Serif:opsz@12..24&display=swap">
+<link rel="stylesheet" href="css/day.css">
+<link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+<a class="skip" href="#try">Skip to the address box</a>
+<header class="bar">
+  <a class="brand" href="./" aria-current="page"><span class="sun sun-mini" aria-hidden="true"></span>Clearday</a>
+  <nav aria-label="Pages">
+    <a href="profile.html">Preview</a>
+    <a href="settings.html">Settings</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="sky" aria-hidden="true"><span class="sun hero-sun"></span></div>
+    <div class="hero-copy">
+      <h1 id="heroTitle">Any web page, laid out as a profile grid.</h1>
+      <p class="lede">Paste a link. Clearday photographs the page, keeps its top as your header, and cuts the rest into posts, three to a row. Then swap, add or remove photos until the grid looks right.</p>
+      <form class="try" id="try" autocomplete="off">
+        <label for="tryUrl">Page address</label>
+        <div class="try-row">
+          <input id="tryUrl" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="yourportfolio.com" required>
+          <button class="button primary" type="submit">Capture this page</button>
+        </div>
+        <p class="try-error" id="tryError" role="alert" hidden></p>
+        <p class="try-alt">No link to hand? <a href="profile.html">Open the sample profile</a>, or <a href="settings.html#add">start from your own photos</a>.</p>
+        <p class="try-status" id="tryStatus" role="status"></p>
+      </form>
+    </div>
+    <figure class="phone">
+      <img src="img/sample-phone.jpg" width="390" height="844" alt="The sample profile on a phone: header, avatar, three highlights and a grid of drawn landscapes">
+    </figure>
+  </section>
+
+  <section class="cuts" aria-labelledby="cutsTitle">
+    <div class="cuts-copy">
+      <h2 id="cutsTitle">Cuts land between lines, never through them</h2>
+      <p>The capture measures every line of text on the page before it slices anything. Each cut goes into a gap, preferably a wide one between paragraphs or cards, so no post opens on half a sentence.</p>
+      <p>The top of the page becomes the header. Every heading starts a new post, and the slices under that heading become one carousel. Pages with plenty of photos get one post per photo instead, with the card around it as the second slide.</p>
+      <p class="small">Shown here: the test article that ships with the code, captured at phone width.</p>
+    </div>
+    <figure class="cuts-demo">
+      <div class="demo-head">
+        <img src="img/demo/header.jpg" alt="Header crop: the blue masthead of the article, its title and navigation links" loading="lazy">
+        <figcaption>Header: the top of the page, cut under the navigation</figcaption>
+      </div>
+      <ol class="demo-slices">
+        <li><img src="img/demo/slice-1.jpg" alt="Slice 1: the Morning heading and its first paragraph" loading="lazy"><span>1 of 3</span></li>
+        <li><img src="img/demo/slice-2.jpg" alt="Slice 2: an illustration and its caption" loading="lazy"><span>2 of 3</span></li>
+        <li><img src="img/demo/slice-3.jpg" alt="Slice 3: the rest of the Morning section" loading="lazy"><span>3 of 3</span></li>
+      </ol>
+      <figcaption class="demo-note">The “Morning” section becomes one carousel of three slides</figcaption>
+    </figure>
+  </section>
+
+  <section class="edit" aria-labelledby="editTitle">
+    <h2 id="editTitle">Then make it yours</h2>
+    <dl class="edit-list">
+      <div><dt>Swap a photo</dt><dd>Replace any post or any slide inside a carousel with a picture from your phone.</dd></div>
+      <div><dt>Add and remove</dt><dd>Drop in new photos as single posts or as one carousel. Delete what does not fit.</dd></div>
+      <div><dt>Mark the format</dt><dd>Every post starts as a carousel. Switch it to a photo, a video or a reel; reels also get their own tab.</dd></div>
+      <div><dt>Reorder</dt><dd>Move posts and slides earlier or later until the rows read well together.</dd></div>
+    </dl>
+    <a class="button" href="settings.html">Open settings</a>
+  </section>
+
+  <section class="where" aria-labelledby="whereTitle">
+    <h2 id="whereTitle">What stays where</h2>
+    <div class="where-cols">
+      <div>
+        <h3>In your browser</h3>
+        <p>Your posts, photos, captions and settings. Photos are kept in the browser's own database, so nothing is uploaded when you add them. Export everything as one file to move it to another device.</p>
+      </div>
+      <div>
+        <h3>On the capture service</h3>
+        <p>Only the page address you paste. A headless browser opens it, cuts the images and sends them back. Results stay in memory for ten minutes so a repeat capture is quick, then they are gone. No accounts, no database, no AI models.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <a class="brand" href="./"><span class="sun sun-mini" aria-hidden="true"></span>Clearday</a>
+  <a href="profile.html">Preview</a>
+  <a href="settings.html">Settings</a>
+  <a href="https://github.com/icemanbuilds/instagram-profile-clone">Source code</a>
+  <p class="note">An independent preview tool. Not affiliated with Instagram or Meta. Sample images are drawn by the project's own code.</p>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/api.js"></script>
+<script src="js/landing.js"></script>
+<script src="js/offline.js"></script>
+</body>
+</html>

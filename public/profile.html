@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Profile preview · Clearday</title>
+<meta name="description" content="Preview a web page as a profile grid. Edits stay in your browser.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Roboto:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/profile.css">
+</head>
+<body>
+<a class="skip" href="#grid">Skip to posts</a>
+
+<aside class="rail" aria-label="Main">
+  <a class="wordmark" href="./" aria-label="Clearday home"><span class="wordmark-full">Clearday</span><span class="wordmark-mini" aria-hidden="true">C</span></a>
+  <nav class="rail-nav">
+    <a href="./" data-icon="home"><span>Home</span></a>
+    <button type="button" data-go="capture" data-icon="search"><span>Capture a page</span></button>
+    <button type="button" data-go="reels" data-icon="reels"><span>Reels</span></button>
+    <a href="settings.html#add" data-icon="create"><span>Add photos</span></a>
+    <button type="button" data-go="saved" data-icon="bookmark"><span>Saved</span></button>
+    <button type="button" data-go="top" class="rail-profile"><img class="mini-avatar" alt=""><span>Profile</span></button>
+  </nav>
+  <a class="rail-more" href="settings.html" data-icon="menu"><span>Settings</span></a>
+</aside>
+
+<header class="topbar">
+  <a href="./" class="icon-btn" data-icon="back" aria-label="Clearday home"></a>
+  <h1 class="topbar-name"><span id="topName">profile</span></h1>
+  <a href="settings.html" class="icon-btn" data-icon="menu" aria-label="Settings"></a>
+</header>
+
+<main class="page" id="top">
+  <form class="capture-bar" id="captureForm" autocomplete="off">
+    <label class="visually-hidden" for="captureUrl">Web page to capture</label>
+    <span class="capture-icon" data-icon="link" aria-hidden="true"></span>
+    <input id="captureUrl" name="url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Paste a page address to capture">
+    <button type="submit" id="captureBtn">Capture</button>
+  </form>
+  <p class="service-note" id="serviceNote" role="status" hidden></p>
+
+  <div id="loading" class="state" hidden role="status" aria-live="polite">
+    <div class="state-spinner" aria-hidden="true"></div>
+    <p id="loadingText">Capturing the page. This takes 5 to 30 seconds.</p>
+    <div class="ghost-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div id="error" class="state state-error" hidden role="alert">
+    <p class="state-title">Capture failed</p>
+    <p id="errorText"></p>
+    <p class="state-actions"><button type="button" id="retryBtn" class="btn-primary">Try again</button> <a class="btn-secondary" href="settings.html#add">Add photos instead</a> <button type="button" id="dismissBtn" class="btn-secondary">Back to profile</button></p>
+  </div>
+
+  <div id="profile">
+    <figure class="cover" id="cover" hidden><img id="coverImg" alt=""></figure>
+
+    <section class="head" aria-label="Profile">
+      <div class="head-avatar"><button type="button" class="avatar-ring" id="avatarBtn" aria-label="Open the first highlight"><img id="avatar" alt=""><span id="avatarInitials" hidden></span></button></div>
+      <div class="head-main">
+        <div class="head-row">
+          <h2 class="username" id="username"></h2>
+          <div class="head-actions">
+            <button type="button" class="btn btn-blue" id="followBtn" aria-pressed="false">Follow</button>
+            <button type="button" class="btn" id="shareBtn">Share profile</button>
+            <a class="btn btn-icon" href="settings.html" aria-label="Edit profile" data-icon="sliders"></a>
+          </div>
+        </div>
+        <ul class="stats" id="stats"></ul>
+        <div class="bio">
+          <p class="bio-name" id="displayName"></p>
+          <p class="bio-text" id="bioText"></p>
+          <a class="bio-link" id="bioLink" target="_blank" rel="noopener noreferrer nofollow" hidden></a>
+        </div>
+      </div>
+      <div class="head-actions head-actions-mobile">
+        <button type="button" class="btn btn-blue" data-follow aria-pressed="false">Follow</button>
+        <button type="button" class="btn" data-share>Share profile</button>
+        <a class="btn btn-icon" href="settings.html" aria-label="Edit profile" data-icon="sliders"></a>
+      </div>
+    </section>
+
+    <section class="highlights" id="highlights" aria-label="Highlights"></section>
+
+    <div class="tabs" role="tablist" aria-label="Profile sections">
+      <button type="button" role="tab" id="tab-posts" data-tab="posts" aria-selected="true" data-icon="grid"><span>Posts</span></button>
+      <button type="button" role="tab" id="tab-reels" data-tab="reels" aria-selected="false" data-icon="reels"><span>Reels</span></button>
+      <button type="button" role="tab" id="tab-saved" data-tab="saved" aria-selected="false" data-icon="bookmark"><span>Saved</span></button>
+      <button type="button" role="tab" id="tab-tagged" data-tab="tagged" aria-selected="false" data-icon="tagged"><span>Tagged</span></button>
+    </div>
+    <section id="grid" class="grid" role="tabpanel" aria-labelledby="tab-posts" tabindex="-1"></section>
+    <div id="empty" class="empty" hidden></div>
+    <p class="source-line" id="sourceLine"></p>
+  </div>
+</main>
+
+<nav class="bottom" aria-label="Main">
+  <a href="./" data-icon="home" aria-label="Home"></a>
+  <button type="button" data-go="capture" data-icon="search" aria-label="Capture a page"></button>
+  <a href="settings.html#add" data-icon="create" aria-label="Add photos"></a>
+  <button type="button" data-go="reels" data-icon="reels" aria-label="Reels"></button>
+  <button type="button" data-go="top" aria-label="Profile"><img class="mini-avatar" alt=""></button>
+</nav>
+
+<dialog id="viewer" class="viewer" aria-labelledby="viewerUser">
+  <div class="viewer-shell">
+    <header class="viewer-top">
+      <button type="button" class="icon-btn" data-close data-icon="back" aria-label="Close post"></button>
+      <span class="viewer-top-title">Posts</span>
+      <span class="icon-btn" aria-hidden="true"></span>
+    </header>
+    <div class="viewer-media" id="viewerMedia">
+      <div class="slides" id="slides"></div>
+      <button type="button" class="slide-arrow slide-prev" id="slidePrev" data-icon="chevronLeft" aria-label="Previous photo"></button>
+      <button type="button" class="slide-arrow slide-next" id="slideNext" data-icon="chevronRight" aria-label="Next photo"></button>
+      <span class="media-badge" id="mediaBadge" hidden></span>
+    </div>
+    <div class="viewer-side">
+      <div class="viewer-author"><img class="mini-avatar" alt=""><b id="viewerUser"></b><span class="type-chip" id="typeChip"></span></div>
+      <div class="viewer-caption"><p><b class="cap-user"></b> <span id="viewerCaption"></span></p></div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <div class="viewer-actions">
+        <button type="button" id="likeBtn" data-icon="heart" aria-label="Like" aria-pressed="false"></button>
+        <button type="button" id="tagBtn" data-icon="tagged" aria-label="Tag this post" aria-pressed="false"></button>
+        <a id="editBtn" href="settings.html" data-icon="sliders" aria-label="Edit this post"></a>
+        <button type="button" id="saveBtn" class="push" data-icon="bookmark" aria-label="Save" aria-pressed="false"></button>
+      </div>
+      <p class="viewer-meta" id="viewerMeta"></p>
+    </div>
+  </div>
+  <button type="button" class="viewer-close" data-close data-icon="close" aria-label="Close post"></button>
+  <button type="button" class="post-arrow post-prev" id="postPrev" data-icon="chevronLeft" aria-label="Previous post"></button>
+  <button type="button" class="post-arrow post-next" id="postNext" data-icon="chevronRight" aria-label="Next post"></button>
+</dialog>
+
+<dialog id="story" class="story" aria-label="Highlight">
+  <div class="story-bar"><i id="storyProgress"></i></div>
+  <p class="story-label" id="storyLabel"></p>
+  <img id="storyImg" alt="">
+  <button type="button" class="viewer-close" data-close data-icon="close" aria-label="Close highlight"></button>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/config.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/store.js"></script>
+<script src="js/api.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/offline.js"></script>
+</body>
+</html>
