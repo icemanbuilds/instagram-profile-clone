@@ -137,6 +137,7 @@ p, h1, h2, ul { margin: 0; }
 /* states */
 .state { text-align: center; padding: 36px 16px; }
 .state p { margin-bottom: 12px; }
+.state-error p:not(.state-actions) { max-width: 52ch; margin-left: auto; margin-right: auto; }
 .state-title { font-size: 20px; font-weight: 700; }
 .state-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .btn-primary, .btn-secondary { height: 36px; padding: 0 16px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; text-decoration: none; }

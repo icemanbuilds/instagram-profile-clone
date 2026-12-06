@@ -4,7 +4,7 @@
 const http = require('node:http');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const {capture, closeBrowser} = require('./capture');
+const {capture, closeBrowser, WALLED_HOSTS} = require('./capture');
 const {parseTarget} = require('./network');
 
 const VERSION = '2.0.0';
@@ -54,7 +54,7 @@ let running = 0;
 const waiting = [];
 function slot() {
   if (running < MAX_CONCURRENT) { running++; return Promise.resolve(); }
-  if (waiting.length >= MAX_QUEUE) return Promise.reject(Object.assign(Error('The capture service is busy. Try again in a minute.'), {status: 503}));
+  if (waiting.length >= MAX_QUEUE) return Promise.reject(Error('The capture service is busy. Try again in a minute.'));
   return new Promise(resolve => waiting.push(resolve));
 }
 function release() {
@@ -62,6 +62,8 @@ function release() {
   if (next) next(); else running--;
 }
 const cache = new Map();
+// Target-site problems: distinct 4xx codes, never gateway codes.
+const CAPTURE_ERROR_STATUS = {blocked: 422, 'site-error': 422, unreachable: 424, timeout: 408};
 const CACHE_MS = 10 * 60e3;
 
 function send(res, status, body, headers = {}) {
@@ -81,7 +83,7 @@ async function readBody(req, limit) {
   return body;
 }
 
-async function handleApi(req, res, url) {
+async function handleApi(req, res, url, run = capture) {
   const origin = req.headers.origin;
   const cors = {};
   if (origin) {
@@ -110,11 +112,12 @@ async function handleApi(req, res, url) {
   if (cached && Date.now() - cached.at < CACHE_MS) return send(res, 200, cached.body, {'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors});
 
   const limited = allowRequest(clientAddress(req));
-  if (limited) return json(res, 429, {error: limited}, {...cors, 'Retry-After': '60'});
-  try { await slot(); } catch (e) { return json(res, 503, {error: e.message}, {...cors, 'Retry-After': '30'}); }
+  if (limited) return json(res, 429, {error: limited, kind: 'rate-limit'}, {...cors, 'Retry-After': '60'});
+  // Never 502/503/504 here: the HTTPS tunnel swaps those bodies for its own page without CORS headers.
+  try { await slot(); } catch (e) { return json(res, 429, {error: e.message, kind: 'busy'}, {...cors, 'Retry-After': '30'}); }
   const started = Date.now();
   try {
-    const result = await capture(target.href, {wide});
+    const result = await run(target.href, {wide});
     const body = JSON.stringify(result);
     cache.set(key, {at: Date.now(), body});
     while (cache.size > 8) cache.delete(cache.keys().next().value);
@@ -122,12 +125,13 @@ async function handleApi(req, res, url) {
     return send(res, 200, body, {'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors});
   } catch (e) {
     const message = String(e && e.message || 'Capture failed.').split('\n')[0].replace(/^page\.goto: /, '').slice(0, 200);
-    console.log(`capture failed ${target.hostname} ${Date.now() - started}ms ${message}`);
+    console.log(`capture failed ${target.hostname} ${Date.now() - started}ms ${e.kind || 'internal'} ${message}`);
     if (/browserType\.launch|Executable doesn't exist|Target page, context or browser has been closed/.test(message)) await closeBrowser();
-    const friendly = /net::ERR_NAME_NOT_RESOLVED|ENOTFOUND/.test(message) ? 'That site name does not resolve.'
-      : /Timeout|timed out|too long/i.test(message) ? 'The site took too long to load.'
-      : /net::ERR_/.test(message) ? 'The site could not be loaded (' + (message.match(/net::ERR_\w+/) || [''])[0] + ').' : message;
-    return json(res, 502, {error: friendly}, cors);
+    if (!e.kind) return json(res, 500, {error: 'The capture failed inside the service. Try again.', kind: 'internal'}, cors);
+    const body = {error: message, kind: e.kind, host: target.hostname};
+    if (e.siteStatus) body.siteStatus = e.siteStatus;
+    if (e.kind === 'blocked' && WALLED_HOSTS.test(target.hostname)) body.loginWalled = true;
+    return json(res, CAPTURE_ERROR_STATUS[e.kind] || 422, body, cors);
   } finally {
     release();
   }
@@ -147,11 +151,12 @@ async function handleStatic(req, res, url) {
   }
 }
 
-function createServer() {
+// options.capture replaces the real capture (tests use it to exercise error paths offline).
+function createServer(options = {}) {
   return http.createServer((req, res) => {
     const url = new URL(req.url, 'http://local');
-    const handler = url.pathname.startsWith('/api/') ? handleApi : handleStatic;
-    handler(req, res, url).catch(e => {
+    const work = url.pathname.startsWith('/api/') ? handleApi(req, res, url, options.capture || capture) : handleStatic(req, res, url);
+    work.catch(e => {
       console.error(e);
       if (!res.headersSent) json(res, 500, {error: 'Server error.'});
     });
@@ -165,4 +170,4 @@ if (require.main === module) {
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, async () => { server.close(); await closeBrowser(); process.exit(0); });
 }
 
-module.exports = {createServer, allowRequest};
+module.exports = {createServer, allowRequest, CAPTURE_ERROR_STATUS};

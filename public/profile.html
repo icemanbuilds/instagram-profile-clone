@@ -48,9 +48,9 @@
     <div class="ghost-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
   <div id="error" class="state state-error" hidden role="alert">
-    <p class="state-title">Capture failed</p>
+    <p class="state-title" id="errorTitle">Capture failed</p>
     <p id="errorText"></p>
-    <p class="state-actions"><button type="button" id="retryBtn" class="btn-primary">Try again</button> <a class="btn-secondary" href="settings.html#add">Add photos instead</a> <button type="button" id="dismissBtn" class="btn-secondary">Back to profile</button></p>
+    <p class="state-actions"><a class="btn-primary" href="settings.html#add" id="addInstead">Add photos instead</a> <a class="btn-secondary" href="settings.html">Open settings</a> <button type="button" id="retryBtn" class="btn-secondary">Try again</button> <button type="button" id="dismissBtn" class="btn-secondary">Back to profile</button></p>
   </div>
 
   <div id="profile">

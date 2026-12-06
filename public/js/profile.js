@@ -276,7 +276,10 @@
       history.replaceState(null, '', 'profile.html');
       toast(doc.posts.length + ' posts from ' + doc.profile.username + '. Edit them in Settings.');
     } catch (e) {
+      $('#errorTitle').textContent = e.title || 'Capture failed';
       $('#errorText').textContent = e.message;
+      // Retrying a site that blocks capture cannot help, so offer it only for passing problems.
+      $('#retryBtn').hidden = e.kind === 'blocked' || e.kind === 'site-error';
       showState('error');
     } finally {
       $('#captureBtn').disabled = false;

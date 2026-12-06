@@ -10,6 +10,18 @@ const MAX_HEIGHT = 6500;
 const MOBILE_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
 const ALLOWED_TYPES = new Set(['document', 'stylesheet', 'image', 'font', 'script', 'fetch', 'xhr', 'manifest', 'other']);
 
+// Errors about the target site carry a kind so the server can answer with a
+// specific, non-gateway status (gateways and tunnels replace 502/503/504 bodies).
+class CaptureError extends Error {
+  constructor(kind, message, siteStatus) {
+    super(message);
+    this.kind = kind;
+    if (siteStatus) this.siteStatus = siteStatus;
+  }
+}
+const BLOCKING_STATUS = new Set([401, 403, 429, 999]);
+const WALLED_HOSTS = /(^|\.)(instagram\.com|facebook\.com|threads\.net|x\.com|twitter\.com|linkedin\.com|tiktok\.com)$/i;
+
 let chromium;
 function loadPlaywright() {
   if (!chromium) chromium = require(process.env.PLAYWRIGHT_CORE || 'playwright-core').chromium;
@@ -91,6 +103,8 @@ async function capture(input, {wide = false, read = fetchResource, timeoutMs = 5
   const target = parseTarget(input);
   const controller = new AbortController();
   const budget = {bytes: 0, requests: 0};
+  let documentError = null;
+  let documentStatus = 0;
   const browser = await getBrowser();
   const context = await browser.newContext({
     viewport: {width: PHONE.width, height: PHONE.height}, deviceScaleFactor: PHONE.scale,
@@ -107,15 +121,29 @@ async function capture(input, {wide = false, read = fetchResource, timeoutMs = 5
       if (req.method() !== 'GET' || !ALLOWED_TYPES.has(req.resourceType())) return route.abort();
       try {
         const res = await read(url, budget, controller.signal, MOBILE_UA);
+        if (req.isNavigationRequest() && req.frame() === req.frame().page().mainFrame()) documentStatus = res.status;
         await route.fulfill({status: res.status, headers: res.headers, body: res.body});
-      } catch {
+      } catch (error) {
+        // Remember why the page itself failed; Chromium only reports net::ERR_FAILED.
+        if (req.isNavigationRequest() && !documentError) documentError = error;
         await route.abort().catch(() => {});
       }
     });
     const page = await context.newPage();
     const response = await page.goto(target.href, {waitUntil: 'domcontentloaded', timeout: 22000});
-    if (!response) throw Error('The site did not answer.');
-    if (response.status() >= 400) throw Error('The site answered with HTTP ' + response.status() + '.');
+    if (!response) throw new CaptureError('unreachable', 'The site did not answer.');
+    const status = response.status();
+    if (BLOCKING_STATUS.has(status)) throw new CaptureError('blocked', 'The site refused the capture (HTTP ' + status + ').', status);
+    if (status >= 400) throw new CaptureError('site-error', 'The site answered with HTTP ' + status + '.', status);
+    // Login walls answer 200: a login URL, or a password box on a site known to require one.
+    const landed = new URL(page.url());
+    const loginUrl = /(^|\/)(accounts\/login|login|signin|sign-in|authwall|checkpoint)(\/|$|\?)/i.test(landed.pathname);
+    const passwordBox = await page.locator('input[type=password]').first().isVisible().catch(() => false);
+    // Login-walled platforms answer logged-out servers with a login or "not found" page.
+    const wallTitle = WALLED_HOSTS.test(landed.hostname) && /page not found|log ?in|sign ?up|sign ?in|not available|something went wrong/i.test(await page.title().catch(() => ''));
+    if (loginUrl || wallTitle || (passwordBox && WALLED_HOSTS.test(landed.hostname))) {
+      throw new CaptureError('blocked', 'The site shows a login page instead of its content.', status);
+    }
     await page.waitForLoadState('load', {timeout: 6000}).catch(() => {});
     await page.waitForLoadState('networkidle', {timeout: 2500}).catch(() => {});
     // Scroll once through the page so lazy images load, then return to the top.
@@ -134,6 +162,12 @@ async function capture(input, {wide = false, read = fetchResource, timeoutMs = 5
       await Promise.all([...document.images].filter(i => !i.complete).map(i => Promise.race([i.decode().catch(() => {}), new Promise(r => setTimeout(r, 1500))])));
     });
     const info = await page.evaluate(measurePage, {maxHeight: MAX_HEIGHT, headMin: .62, headMax: 1.05});
+    // Single-page apps set their title late, so check for a login wall again once settled.
+    const settledHost = new URL(info.url).hostname;
+    const walledNow = WALLED_HOSTS.test(settledHost) && (/page not found|log ?in|sign ?up|sign ?in|not available|something went wrong/i.test(info.title) ||
+      /(^|\/)(accounts\/login|login|signin|authwall|checkpoint)(\/|$|\?)/i.test(new URL(info.url).pathname) ||
+      await page.locator('input[type=password]').first().isVisible().catch(() => false));
+    if (walledNow) throw new CaptureError('blocked', 'The site shows a login page instead of its content.', documentStatus || 200);
     const cdp = await context.newCDPSession(page);
     const shot = await cdp.send('Page.captureScreenshot', {format: 'png', captureBeyondViewport: true, fromSurface: true,
       clip: {x: 0, y: 0, width: info.width, height: info.height, scale: PHONE.scale}});
@@ -189,7 +223,25 @@ async function capture(input, {wide = false, read = fetchResource, timeoutMs = 5
       highlights
     };
   } catch (error) {
-    if (controller.signal.aborted) throw Error('The capture took too long and was stopped.');
+    if (error instanceof CaptureError) throw error;
+    let message = String(error && error.message || '');
+    // Chromium aborts navigation on an error status with an empty body; use the status we saw.
+    if (/ERR_HTTP_RESPONSE_CODE_FAILURE|ERR_INVALID_RESPONSE/.test(message) && documentStatus >= 400) {
+      if (BLOCKING_STATUS.has(documentStatus)) throw new CaptureError('blocked', 'The site refused the capture (HTTP ' + documentStatus + ').', documentStatus);
+      throw new CaptureError('site-error', 'The site answered with HTTP ' + documentStatus + '.', documentStatus);
+    }
+    if (documentError && /net::ERR_FAILED|net::ERR_ABORTED/.test(message)) {
+      const reason = String(documentError.message || documentError.code || '');
+      if (/private or reserved/.test(reason)) throw new CaptureError('unreachable', 'That address is private or reserved.');
+      if (/too long/.test(reason)) throw new CaptureError('timeout', 'The site took too long to load.');
+      message = (documentError.code || '') + ' ' + reason;
+    }
+    if (controller.signal.aborted || /Timeout|timed out|took too long/i.test(message)) throw new CaptureError('timeout', 'The site took too long to load.');
+    if (/net::ERR_NAME_NOT_RESOLVED|ENOTFOUND|EAI_AGAIN/.test(message)) throw new CaptureError('unreachable', 'That site name does not resolve.');
+    if (/net::ERR_(BLOCKED_BY_RESPONSE|ACCESS_DENIED)/.test(message)) throw new CaptureError('blocked', 'The site refused the capture.');
+    if (/net::ERR_\w+|ECONNREFUSED|ECONNRESET|EHOSTUNREACH|certificate|SSL/i.test(message)) {
+      throw new CaptureError('unreachable', 'The site could not be loaded (' + ((message.match(/net::ERR_\w+|E[A-Z]+/) || ['connection error'])[0]) + ').');
+    }
     throw error;
   } finally {
     clearTimeout(timer);
@@ -197,4 +249,4 @@ async function capture(input, {wide = false, read = fetchResource, timeoutMs = 5
   }
 }
 
-module.exports = {capture, closeBrowser, buildPosts};
+module.exports = {capture, closeBrowser, buildPosts, CaptureError, WALLED_HOSTS};
