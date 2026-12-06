@@ -1,0 +1,10 @@
+base https://icemanbuilds.github.io/instagram-profile-clone/
+2026-12-06T01:36:14.786Z
+phone https://quotes.toscrape.com/: 3 posts in 8.6s
+phone https://en.wikipedia.org/wiki/Sunrise: 3 posts in 9.0s
+phone https://commons.wikimedia.org/wiki/Main_Page: 7 posts in 10.6s
+phone https://developer.mozilla.org/en-US/docs/Web/HTML: 7 posts in 6.3s
+desktop https://quotes.toscrape.com/: 3 posts in 73.2s
+desktop https://en.wikipedia.org/wiki/Sunrise: 3 posts in 9.8s
+desktop https://commons.wikimedia.org/wiki/Main_Page: 7 posts in 11.4s
+desktop https://developer.mozilla.org/en-US/docs/Web/HTML: 5 posts in 7.9s

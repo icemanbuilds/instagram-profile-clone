@@ -31,12 +31,19 @@ async function settle(page) {
       await page.screenshot({path: path.join(outDir, `landing-${size}.jpg`), quality: 80, fullPage: true});
       for (const url of targets) {
         const started = Date.now();
-        await page.goto(base, {waitUntil: 'domcontentloaded'});
-        await page.fill('#tryUrl', url);
-        await page.click('.try button[type=submit]');
-        await page.waitForURL(/profile\.html/);
-        await page.waitForFunction(() => !document.querySelector('#loading') || document.querySelector('#loading').hidden, null, {timeout: 120000});
-        if (await page.isVisible('#error')) throw Error(`${url} at ${size}: ${await page.textContent('#errorText')}`);
+        // The public service rate-limits captures; wait out a limit instead of failing.
+        for (let attempt = 1; ; attempt++) {
+          await page.goto(base, {waitUntil: 'domcontentloaded'});
+          await page.fill('#tryUrl', url);
+          await page.click('.try button[type=submit]');
+          await page.waitForURL(/profile\.html/);
+          await page.waitForFunction(() => !document.querySelector('#loading') || document.querySelector('#loading').hidden, null, {timeout: 120000});
+          if (!(await page.isVisible('#error'))) break;
+          const message = await page.textContent('#errorText');
+          if (!/Too many|busy|limit/i.test(message) || attempt >= 6) throw Error(`${url} at ${size}: ${message}`);
+          console.log(`  rate limited (${message.trim()}), waiting 65s`);
+          await page.waitForTimeout(65000);
+        }
         const tiles = await page.locator('#grid .tile').count();
         assert.ok(tiles > 0, 'no tiles for ' + url);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, 'horizontal overflow');
