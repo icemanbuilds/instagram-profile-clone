@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Settings · Clearday</title>
+<meta name="description" content="Edit your profile preview: swap, add and remove photos, mark posts as photo, video, reel or carousel.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Sans&family=Hedvig+Letters+Serif:opsz@12..24&display=swap">
+<link rel="stylesheet" href="css/day.css">
+<link rel="stylesheet" href="css/settings.css">
+</head>
+<body class="settings">
+<a class="skip" href="#main">Skip to settings</a>
+<header class="bar">
+  <a class="brand" href="./"><span class="sun sun-mini" aria-hidden="true"></span>Clearday</a>
+  <nav aria-label="Pages">
+    <a href="profile.html">Preview</a>
+    <a href="settings.html" aria-current="page">Settings</a>
+  </nav>
+</header>
+
+<div class="settings-wrap">
+  <nav class="local-nav" aria-label="Settings sections">
+    <a href="#posts">Posts</a>
+    <a href="#profile">Profile</a>
+    <a href="#highlights">Highlights</a>
+    <a href="#setup">Setup file</a>
+    <a href="#service">Capture service</a>
+  </nav>
+
+  <main id="main">
+    <div class="intro">
+      <h1>Settings</h1>
+      <p>Changes save in this browser as you make them. <span id="saveState" role="status" aria-live="polite"></span></p>
+      <p class="storage-warning" id="storageWarning" hidden>This browser is blocking storage. Edits last until you close the tab; export your setup to keep it.</p>
+    </div>
+
+    <section id="posts" class="panel" aria-labelledby="postsTitle">
+      <div class="panel-head">
+        <h2 id="postsTitle">Posts</h2>
+        <p>Tap a post to replace its photo, add slides, change its type or caption. New posts start as carousels.</p>
+      </div>
+      <div class="add-row" id="add">
+        <label class="button primary" for="addSeparate"><span data-icon="plus"></span>Add photos</label>
+        <input class="visually-hidden" type="file" id="addSeparate" accept="image/*" multiple>
+        <label class="button" for="addCarousel"><span data-icon="plus"></span>Add one carousel</label>
+        <input class="visually-hidden" type="file" id="addCarousel" accept="image/*" multiple>
+        <p class="hint">Add photos makes one post per photo. Add one carousel puts every selected photo in a single post.</p>
+      </div>
+      <ol class="post-grid" id="postGrid"></ol>
+      <p class="empty-note" id="postsEmpty" hidden>No posts yet. Add photos above, or capture a page from the <a href="profile.html">preview</a>.</p>
+    </section>
+
+    <section id="profile" class="panel" aria-labelledby="profileTitle">
+      <div class="panel-head">
+        <h2 id="profileTitle">Profile</h2>
+        <p>What appears above the grid. Counts stay hidden until you fill them in.</p>
+      </div>
+      <form class="profile-form" id="profileForm">
+        <div class="media-field">
+          <span class="label">Profile photo</span>
+          <div class="avatar-edit"><img id="avatarPreview" alt="Current profile photo"><span id="avatarNone">None</span></div>
+          <div class="row">
+            <label class="button quiet" for="avatarFile"><span data-icon="swap"></span>Replace</label>
+            <input class="visually-hidden" type="file" id="avatarFile" accept="image/*">
+            <button type="button" class="button quiet" id="avatarRemove"><span data-icon="trash"></span>Remove</button>
+          </div>
+        </div>
+        <div class="media-field wide">
+          <span class="label">Header image (top of the captured page)</span>
+          <div class="header-edit"><img id="headerPreview" alt="Current header image"><span id="headerNone">None</span></div>
+          <div class="row">
+            <label class="button quiet" for="headerFile"><span data-icon="swap"></span>Replace</label>
+            <input class="visually-hidden" type="file" id="headerFile" accept="image/*">
+            <button type="button" class="button quiet" id="headerRemove"><span data-icon="trash"></span>Remove</button>
+            <label class="check"><input type="checkbox" id="showHeader"> Show header</label>
+          </div>
+        </div>
+        <div class="field"><label for="fUsername">Username</label><input type="text" id="fUsername" maxlength="60" autocapitalize="off" spellcheck="false"></div>
+        <div class="field"><label for="fName">Display name</label><input type="text" id="fName" maxlength="80"></div>
+        <div class="field wide"><label for="fBio">Bio</label><textarea id="fBio" maxlength="300"></textarea></div>
+        <div class="field wide"><label for="fLink">Link</label><input type="url" id="fLink" inputmode="url" placeholder="https://"></div>
+        <div class="field"><label for="fFollowers">Followers</label><input type="text" id="fFollowers" inputmode="numeric" placeholder="Hidden"></div>
+        <div class="field"><label for="fFollowing">Following</label><input type="text" id="fFollowing" inputmode="numeric" placeholder="Hidden"></div>
+      </form>
+    </section>
+
+    <section id="highlights" class="panel" aria-labelledby="hlTitle">
+      <div class="panel-head">
+        <h2 id="hlTitle">Highlights</h2>
+        <p>The circles under the bio. A capture names them after the page's sections.</p>
+      </div>
+      <ul class="hl-list" id="hlList"></ul>
+      <label class="button" for="hlAdd"><span data-icon="plus"></span>Add highlight</label>
+      <input class="visually-hidden" type="file" id="hlAdd" accept="image/*">
+    </section>
+
+    <section id="setup" class="panel" aria-labelledby="setupTitle">
+      <div class="panel-head">
+        <h2 id="setupTitle">Setup file</h2>
+        <p>Your posts and photos live only in this browser. Export them to a file to move to another device or keep a copy.</p>
+      </div>
+      <div class="row">
+        <button type="button" class="button primary" id="exportBtn"><span data-icon="download"></span>Export setup</button>
+        <label class="button" for="importFile"><span data-icon="upload"></span>Import setup</label>
+        <input class="visually-hidden" type="file" id="importFile" accept="application/json,.json">
+      </div>
+      <div class="row danger-row">
+        <button type="button" class="button danger" id="resetBtn">Replace with the sample profile</button>
+        <button type="button" class="button danger" id="clearBtn">Remove every post</button>
+      </div>
+    </section>
+
+    <section id="service" class="panel" aria-labelledby="serviceTitle">
+      <div class="panel-head">
+        <h2 id="serviceTitle">Capture service</h2>
+        <p>Only “paste a page address” needs a server: it opens the page in a headless browser and returns cropped images. It keeps nothing and runs no AI models. Everything else on this page works offline.</p>
+      </div>
+      <form class="row service-form" id="serviceForm">
+        <div class="field grow"><label for="fEndpoint">Service address</label><input type="url" id="fEndpoint" inputmode="url" placeholder="Default for this site" spellcheck="false" autocapitalize="off"></div>
+        <button type="submit" class="button">Save and test</button>
+      </form>
+      <p class="service-status" id="serviceStatus" role="status"></p>
+    </section>
+  </main>
+</div>
+
+<dialog class="editor" id="editor" aria-labelledby="editorTitle">
+  <form method="dialog" class="editor-inner" id="editorForm">
+    <header class="editor-head">
+      <h2 id="editorTitle">Edit post</h2>
+      <button type="submit" class="icon-close" value="close" aria-label="Close editor" data-icon="close"></button>
+    </header>
+    <div class="editor-body">
+      <div class="slide-strip" id="slideStrip" aria-label="Photos in this post"></div>
+      <div class="row">
+        <label class="button" for="slideAdd"><span data-icon="plus"></span>Add photo to this post</label>
+        <input class="visually-hidden" type="file" id="slideAdd" accept="image/*" multiple>
+      </div>
+      <fieldset class="types">
+        <legend>Post type</legend>
+        <label><input type="radio" name="ptype" value="carousel"><span>Carousel</span></label>
+        <label><input type="radio" name="ptype" value="photo"><span>Photo</span></label>
+        <label><input type="radio" name="ptype" value="video"><span>Video</span></label>
+        <label><input type="radio" name="ptype" value="reel"><span>Reel</span></label>
+      </fieldset>
+      <div class="field"><label for="eCaption">Caption</label><textarea id="eCaption" maxlength="2200"></textarea></div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="eSaved"> In Saved</label>
+        <label class="check"><input type="checkbox" id="eTagged"> In Tagged</label>
+      </div>
+      <div class="row">
+        <button type="button" class="button quiet" id="moveEarlier"><span data-icon="left"></span>Move earlier</button>
+        <button type="button" class="button quiet" id="moveLater">Move later<span data-icon="right"></span></button>
+        <button type="button" class="button danger" id="deletePost"><span data-icon="trash"></span>Delete post</button>
+      </div>
+    </div>
+    <footer class="editor-foot"><span id="editorPos"></span><button type="submit" class="button primary" value="done">Done</button></footer>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/config.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/store.js"></script>
+<script src="js/api.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/offline.js"></script>
+</body>
+</html>
