@@ -78,6 +78,8 @@
   async function imageUrl(id) {
     if (!id) return '';
     if (id.startsWith('sample:')) return 'img/sample/' + id.slice(7) + '.jpg';
+    // Links kept by the bookmarklet when a picture could not be copied (they expire).
+    if (id.startsWith('remote:')) return id.slice(7);
     if (urlCache.has(id)) return urlCache.get(id);
     const blob = await getImage(id);
     if (!blob) return '';
@@ -206,7 +208,7 @@
     const doc = await load();
     const images = {};
     for (const id of referencedImages(doc)) {
-      if (id.startsWith('sample:')) continue;
+      if (id.startsWith('sample:') || id.startsWith('remote:')) continue;
       const blob = await getImage(id);
       if (blob) images[id] = await blobToDataUrl(blob);
     }

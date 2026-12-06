@@ -1,0 +1,36 @@
+/* Import page additions on top of settings.css. */
+.replace-note { margin-top: 10px; font-size: 15px; }
+.tag { font-family: var(--sans); font-size: 13px; vertical-align: middle; border: 1px solid var(--ink); border-radius: var(--r-sm); padding: 2px 8px; margin-left: 6px; letter-spacing: 0; }
+.status-line { margin: 14px 0 0; font-weight: 600; min-height: 1.5em; }
+.steps { margin: 0 0 18px; padding-left: 1.3em; display: grid; gap: 8px; max-width: 64ch; }
+.notes { color: var(--ink-2); font-size: 15px; }
+
+.shot-editors { display: grid; gap: 28px; margin: 18px 0; }
+.shot { margin: 0; display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.shot-canvas { border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--line); background: #fff; line-height: 0; }
+.shot canvas { width: 100%; height: auto; touch-action: none; cursor: grab; }
+.shot canvas:active { cursor: grabbing; }
+.shot figcaption { display: grid; gap: 12px; align-content: start; }
+.shot-head { display: flex; gap: 10px; align-items: baseline; }
+.shot-head b { font-family: var(--serif); font-size: 22px; font-weight: 400; }
+.shot-count { color: var(--ink-2); font-size: 15px; }
+.shot-note { color: var(--ink-2); font-size: 15px; max-width: 46ch; }
+.nudges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.nudges > span { font-size: 14px; font-weight: 600; min-width: 56px; }
+.nudges button { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card); cursor: pointer; font-size: 20px; color: var(--ink); }
+.nudges button:hover { border-color: var(--ink); }
+.nudges svg { width: 18px; height: 18px; }
+.shot-user { min-width: 220px; flex: 1 1 240px; max-width: 320px; }
+
+.bm-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.bm-link { background: var(--sun); border-color: var(--ink); cursor: grab; }
+.bm-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; max-width: 900px; }
+.bm-steps h3 { font-size: 22px; margin-bottom: 8px; }
+.bm-steps ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.bm-limits { margin-top: 18px; max-width: 70ch; }
+
+@media (max-width: 760px) {
+  .shot { grid-template-columns: 1fr; }
+  .shot-canvas { max-width: 360px; }
+  .bm-steps { grid-template-columns: 1fr; }
+}

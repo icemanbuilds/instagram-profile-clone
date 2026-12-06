@@ -256,13 +256,21 @@
   function showState(name) {
     $('#loading').hidden = name !== 'loading';
     $('#error').hidden = name !== 'error';
-    $('#profile').hidden = name === 'loading' || name === 'error';
+    $('#walled').hidden = name !== 'walled';
+    $('#profile').hidden = name !== 'profile';
   }
+  const INSTAGRAM = /(^|\.)instagram\.com$/i;
   async function runCapture(raw) {
     let url;
     try { url = Api.normaliseUrl(raw); } catch (e) { toast(e.message); $('#captureUrl').focus(); return; }
     lastUrl = url;
     $('#captureUrl').value = url;
+    // Instagram always refuses server captures: skip the request and show the other routes.
+    if (INSTAGRAM.test(new URL(url).hostname)) {
+      showState('walled');
+      history.replaceState(null, '', 'profile.html');
+      return;
+    }
     $('#captureBtn').disabled = true;
     $('#loadingText').textContent = 'Capturing ' + new URL(url).hostname + '. This takes 5 to 40 seconds.';
     showState('loading');
@@ -303,6 +311,7 @@
     $('#captureForm').addEventListener('submit', e => { e.preventDefault(); runCapture($('#captureUrl').value); });
     $('#retryBtn').addEventListener('click', () => runCapture(lastUrl));
     $('#dismissBtn').addEventListener('click', () => showState('profile'));
+    document.querySelector('[data-dismiss-walled]').addEventListener('click', () => showState('profile'));
     for (const b of $$('.tabs [role=tab]')) b.addEventListener('click', () => selectTab(b.dataset.tab));
     $('.tabs').addEventListener('keydown', e => {
       if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
@@ -378,6 +387,13 @@
     const url = params.get('url');
     checkService();
     if (url) runCapture(url);
+    const imported = params.get('imported');
+    if (imported) {
+      history.replaceState(null, '', 'profile.html');
+      let notes = [];
+      try { notes = JSON.parse(sessionStorage.getItem('clearday.importNotes') || '[]'); sessionStorage.removeItem('clearday.importNotes'); } catch { /* none */ }
+      toast('Imported ' + imported + '.' + (notes.length ? ' ' + notes[0] : ''));
+    }
     if (!Store.persistent) toast('This browser blocks storage, so edits last until you close the tab.');
   }
   init();

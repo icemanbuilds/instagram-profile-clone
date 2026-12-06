@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Settings · Clearday</title>
 <meta name="description" content="Edit your profile preview: swap, add and remove photos, mark posts as photo, video, reel or carousel.">
@@ -18,6 +19,7 @@
   <a class="brand" href="./"><span class="sun sun-mini" aria-hidden="true"></span>Clearday</a>
   <nav aria-label="Pages">
     <a href="profile.html">Preview</a>
+    <a href="import.html">Import</a>
     <a href="settings.html" aria-current="page">Settings</a>
   </nav>
 </header>
@@ -48,6 +50,7 @@
         <input class="visually-hidden" type="file" id="addSeparate" accept="image/*" multiple>
         <label class="button" for="addCarousel"><span data-icon="plus"></span>Add one carousel</label>
         <input class="visually-hidden" type="file" id="addCarousel" accept="image/*" multiple>
+        <a class="button quiet" href="import.html">Import from Instagram</a>
         <p class="hint">Add photos makes one post per photo. Add one carousel puts every selected photo in a single post.</p>
       </div>
       <ol class="post-grid" id="postGrid"></ol>
