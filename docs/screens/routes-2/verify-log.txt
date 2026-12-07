@@ -1,10 +1,10 @@
 base https://icemanbuilds.github.io/instagram-profile-clone/
-2026-12-06T08:41:12.801Z
-phone: instagram.com address -> route chooser, 0 capture requests
+2026-12-07T14:04:17.070Z
+phone: instagram.com link -> one-line message pointing to Import from Instagram, 0 server requests
 phone: screenshot import -> 9 posts (6 repeats skipped), header and avatar set
 phone: export ZIP import -> reel:1, carousel:2, video:1, photo:1, carousel:3, photo:1; followers 128
 phone: bookmarklet (stand-in page) -> 9 posts handed over from https://www.instagram.com to https://icemanbuilds.github.io
-desktop: instagram.com address -> route chooser, 0 capture requests
+desktop: instagram.com link -> one-line message pointing to Import from Instagram, 0 server requests
 desktop: screenshot import -> 9 posts (6 repeats skipped), header and avatar set
 desktop: export ZIP import -> reel:1, carousel:2, video:1, photo:1, carousel:3, photo:1; followers 128
 desktop: bookmarklet (stand-in page) -> 9 posts handed over from https://www.instagram.com to https://icemanbuilds.github.io
