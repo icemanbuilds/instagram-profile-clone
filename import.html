@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bring a profile in · Clearday</title>
+<title>Import from Instagram · Clearday</title>
 <meta name="description" content="Bring an Instagram profile into Clearday from screenshots, your data export, or a bookmarklet. Everything stays in your browser.">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,32 +19,23 @@
 <header class="bar">
   <a class="brand" href="./"><span class="sun sun-mini" aria-hidden="true"></span>Clearday</a>
   <nav aria-label="Pages">
-    <a href="profile.html">Preview</a>
-    <a href="import.html" aria-current="page">Import</a>
-    <a href="settings.html">Settings</a>
+    <a href="./">Back to your grid</a>
   </nav>
 </header>
 
 <div class="settings-wrap">
-  <nav class="local-nav" aria-label="Import options">
-    <a href="#screenshots">Screenshots</a>
-    <a href="#export">Data export</a>
-    <a href="#bookmarklet">Bookmarklet</a>
-  </nav>
 
   <main id="main">
     <div class="intro">
-      <h1>Bring a profile in</h1>
-      <p>Instagram blocks automated capture, so Clearday cannot fetch a profile by its address. These three routes use what you already have. Nothing is uploaded: files are read inside this browser and stay here.</p>
-      <p class="replace-note">Importing replaces the posts in this browser. <a href="settings.html#setup">Export your current setup</a> first if you want to keep it.</p>
+      <h1>Import from Instagram</h1>
+      <p>Instagram doesn't let other sites read profiles, so bring yours in one of these ways. Everything is read on this device and stays here.</p>
+      <p class="replace-note">Importing replaces the photos on <a href="./">your grid</a>. Undo there brings them back.</p>
     </div>
 
     <!-- 1. Screenshots -->
-    <section id="screenshots" class="panel" aria-labelledby="shotTitle">
-      <div class="panel-head">
-        <h2 id="shotTitle">From screenshots</h2>
-        <p>Take screenshots of your profile on your phone: the top of the profile, then scroll and take more of the grid. Pick them here. Clearday finds the three-column grid, cuts out each post, and uses the top of the first screenshot as the header.</p>
-      </div>
+    <details id="screenshots" class="panel route" open>
+      <summary><span class="route-title">From screenshots <span class="tag">Recommended</span></span><span class="route-line">Screenshot your profile, pick the pictures, and Clearday cuts out each post.</span></summary>
+      <p class="route-more">Take one screenshot of the top of your profile, then scroll and take more of the grid. Clearday finds the grid, cuts out each post and uses the top of the first screenshot as your header.</p>
       <div class="row">
         <label class="button primary" for="shotFiles"><span data-icon="plus"></span>Pick screenshots</label>
         <input class="visually-hidden" type="file" id="shotFiles" accept="image/*" multiple>
@@ -57,36 +48,32 @@
         <button type="button" class="button quiet" id="shotClear">Start over</button>
         <p class="hint">Drag inside the grid to move it, drag the round handle at its lower right to resize it, drag the orange circle to move the profile photo, and the blue edge to set where the header ends. The buttons under each screenshot nudge the same values.</p>
       </div>
-    </section>
+    </details>
 
     <!-- 2. Data export -->
-    <section id="export" class="panel" aria-labelledby="exportTitle">
-      <div class="panel-head">
-        <h2 id="exportTitle">From your Instagram data export</h2>
-        <p>Instagram lets you download your own data as a ZIP. Clearday reads your profile, bio, profile photo, follower counts and posts from it, keeps carousels as carousels and marks reels and videos. The ZIP is opened in this browser and never uploaded.</p>
-      </div>
+    <details id="export" class="panel route">
+      <summary><span class="route-title">From your Instagram download</span><span class="route-line">Ask Instagram for a copy of your data, then pick the file it sends you.</span></summary>
+      <p class="route-more">Brings in your posts in order, your bio, profile photo and follower counts. Posts with several photos stay together; reels and videos are marked. Instagram can take from minutes to a few days to prepare the file.</p>
       <ol class="steps">
         <li>In the Instagram app: <b>Settings and activity</b>, then <b>Accounts Center</b>, <b>Your information and permissions</b>, <b>Download your information</b>.</li>
         <li>Choose your Instagram account, <b>Some of your information</b> (at least <i>Posts</i> and <i>Personal information</i>; add <i>Followers and following</i> for counts), format <b>JSON</b> (HTML also works), media quality <b>Medium</b> or higher.</li>
         <li>When Instagram emails you that it is ready (minutes to a few days), download the ZIP and pick it here.</li>
       </ol>
       <div class="row">
-        <label class="button primary" for="exportFile"><span data-icon="upload"></span>Pick the export ZIP</label>
+        <label class="button primary" for="exportFile"><span data-icon="upload"></span>Pick the download file</label>
         <input class="visually-hidden" type="file" id="exportFile" accept=".zip,application/zip,application/x-zip-compressed">
       </div>
       <p class="status-line" id="exportStatus" role="status" aria-live="polite"></p>
       <ul class="notes" id="exportNotes"></ul>
-    </section>
+    </details>
 
     <!-- 3. Bookmarklet -->
-    <section id="bookmarklet" class="panel" aria-labelledby="bmTitle">
-      <div class="panel-head">
-        <h2 id="bmTitle">From your open profile tab <span class="tag">Experimental</span></h2>
-        <p>A bookmarklet is a bookmark that runs a small script on the page you are looking at. Run this one on your own Instagram profile while you are logged in: it reads the grid pictures and profile text already on screen and hands them to Clearday in a new tab. It never sees or sends your password or cookies, and nothing goes through a server.</p>
-      </div>
+    <details id="bookmarklet" class="panel route">
+      <summary><span class="route-title">From your open Instagram tab <span class="tag">Experimental</span></span><span class="route-line">Save a bookmark button, then press it on your profile to copy what is on screen.</span></summary>
+      <p class="route-more">Works best on a computer. The button reads the pictures and profile text already showing on your own Instagram profile and opens them here. It never sees your password, and nothing goes through a server.</p>
       <div class="bm-row">
         <a class="button bm-link" id="bmLink" href="#bookmarklet" draggable="true">Send to Clearday</a>
-        <button type="button" class="button quiet" id="bmCopy">Copy the bookmarklet code</button>
+        <button type="button" class="button quiet" id="bmCopy">Copy the button code</button>
       </div>
       <div class="bm-steps">
         <div>
@@ -100,7 +87,7 @@
         <div>
           <h3>On a phone</h3>
           <ol>
-            <li>Tap <b>Copy the bookmarklet code</b>.</li>
+            <li>Tap <b>Copy the button code</b>.</li>
             <li>Bookmark any page, then edit that bookmark: name it <b>Send to Clearday</b> and paste the code as its address.</li>
             <li>Open your profile on instagram.com in the browser (not the app), scroll the grid, then run the bookmark: in Chrome, type “Send to Clearday” in the address bar and tap it; in Safari, open it from Bookmarks.</li>
           </ol>
@@ -108,15 +95,9 @@
       </div>
       <p class="hint bm-limits">What may not work: Instagram can change its page at any time, and its pictures may refuse to be copied to another site. When that happens Clearday keeps links to the pictures instead, and Instagram's links stop working after a few days; replace those posts in Settings before then.</p>
       <p class="status-line" id="bmStatus" role="status" aria-live="polite"></p>
-    </section>
+    </details>
 
-    <section class="panel" aria-labelledby="otherTitle">
-      <div class="panel-head">
-        <h2 id="otherTitle">Or start from your own photos</h2>
-        <p>Add any pictures from your phone and arrange them by hand.</p>
-      </div>
-      <a class="button" href="settings.html#add">Add photos instead</a>
-    </section>
+    <p class="other-route">Or skip this: <a href="./">add your photos</a> and arrange them by hand.</p>
   </main>
 </div>
 

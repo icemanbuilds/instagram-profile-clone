@@ -2,108 +2,214 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Clearday: see any web page as a profile grid</title>
-<meta name="description" content="Paste a link. Clearday photographs the page, keeps its top as your header and lays the rest out as a three-column profile grid you can edit in your browser.">
+<title>Clearday: see your grid before you post</title>
+<meta name="description" content="Add your photos and see them as an Instagram-style profile grid. Drag to reorder. Everything stays on your device.">
+<meta name="theme-color" content="#f6fafd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1430" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Sans&family=Hedvig+Letters+Serif:opsz@12..24&display=swap">
-<link rel="stylesheet" href="css/day.css">
-<link rel="stylesheet" href="css/landing.css">
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<a class="skip" href="#try">Skip to the address box</a>
-<header class="bar">
-  <a class="brand" href="./" aria-current="page"><span class="sun sun-mini" aria-hidden="true"></span>Clearday</a>
-  <nav aria-label="Pages">
-    <a href="profile.html">Preview</a>
-    <a href="import.html">Import</a>
-    <a href="settings.html">Settings</a>
-  </nav>
+<a class="skip" href="#main">Skip to content</a>
+<header class="appbar">
+  <a class="brand" href="./" id="brand"><span class="sun sun-mini" aria-hidden="true"></span>Clearday</a>
 </header>
 
-<main>
-  <section class="hero" aria-labelledby="heroTitle">
-    <div class="sky" aria-hidden="true"><span class="sun hero-sun"></span></div>
-    <div class="hero-copy">
-      <h1 id="heroTitle">Any web page, laid out as a profile grid.</h1>
-      <p class="lede">Paste a link. Clearday photographs the page, keeps its top as your header, and cuts the rest into posts, three to a row. Then swap, add or remove photos until the grid looks right.</p>
-      <form class="try" id="try" autocomplete="off">
-        <label for="tryUrl">Page address</label>
-        <div class="try-row">
-          <input id="tryUrl" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="yourportfolio.com" required>
-          <button class="button primary" type="submit">Capture this page</button>
+<main id="main">
+  <!-- Start: one action -->
+  <section class="start" id="start" aria-labelledby="startTitle" hidden>
+    <div class="start-copy">
+      <h1 id="startTitle">See your grid before you post.</h1>
+      <p class="lede">Add photos and they appear as an Instagram profile, three to a row. Drag them until the rows look right. Nothing leaves your device.</p>
+
+      <div class="drop" id="drop">
+        <span class="sun drop-sun" aria-hidden="true"></span>
+        <label class="big-action" for="addFiles">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Add your photos
+        </label>
+        <p class="drop-hint">Pick from your gallery, or drag photos here.</p>
+      </div>
+
+      <div class="also">
+        <button type="button" class="text-btn" id="linkToggle" aria-expanded="false" aria-controls="linkForm">Or paste a web page link</button>
+        <form class="link-form" id="linkForm" autocomplete="off" hidden>
+          <label for="linkUrl">Web page link</label>
+          <div class="link-row">
+            <input id="linkUrl" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="yourportfolio.com">
+            <button type="submit" class="btn btn-ink">Make a grid</button>
+          </div>
+          <p class="link-note">Clearday takes a picture of the page and cuts it into posts.</p>
+        </form>
+        <p class="line-msg" id="startMsg" role="alert" hidden></p>
+        <p class="also-links"><a href="import.html">Import from Instagram</a><span aria-hidden="true"> or </span><button type="button" class="text-btn" id="exampleBtn">look at an example</button></p>
+      </div>
+    </div>
+    <figure class="start-phone" aria-hidden="true">
+      <img src="img/sample-phone.jpg" width="390" height="844" alt="">
+    </figure>
+  </section>
+
+  <!-- Workspace: the profile preview with controls -->
+  <section class="work" id="work" aria-label="Your grid" hidden>
+    <aside class="tools" aria-label="Actions">
+      <h1 class="tools-title">Your grid</h1>
+      <p class="tools-tip">Drag photos to reorder. Tap a photo for more. Tap your name, bio or numbers to change them.</p>
+      <label class="btn btn-ink btn-wide" for="addMore">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add photos
+      </label>
+      <button type="button" class="btn btn-wide" data-undo disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo
+      </button>
+      <nav class="more-list" aria-label="More">
+        <button type="button" data-act="link">Make a grid from a web page</button>
+        <a href="import.html">Import from Instagram</a>
+        <button type="button" data-act="save">Save a copy to this device</button>
+        <label for="openCopy">Open a saved copy</label>
+        <button type="button" data-act="example">Show the example</button>
+        <button type="button" data-act="clear">Start over</button>
+        <a href="settings.html">All settings</a>
+      </nav>
+    </aside>
+
+    <div class="stage">
+      <p class="line-msg" id="workMsg" role="alert" hidden></p>
+      <div class="phone" id="phone">
+        <div class="ig">
+          <div class="ig-top">
+            <span class="ig-user" id="igUser" contenteditable="plaintext-only" role="textbox" aria-label="Username" spellcheck="false" data-field="username" data-placeholder="username"></span>
+          </div>
+          <div class="ig-head">
+            <button type="button" class="ig-avatar" id="avatarBtn" aria-label="Change profile photo">
+              <img id="avatar" alt="">
+              <span id="avatarEmpty" class="ig-avatar-empty" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+            </button>
+            <div class="ig-side">
+              <span class="ig-name" contenteditable="plaintext-only" role="textbox" aria-label="Name" data-field="name" data-placeholder="Your name"></span>
+              <ul class="ig-stats">
+                <li><b id="postCount">0</b><span>posts</span></li>
+                <li><b contenteditable="plaintext-only" role="textbox" aria-label="Followers" inputmode="numeric" data-field="followers" data-count data-placeholder="0"></b><span>followers</span></li>
+                <li><b contenteditable="plaintext-only" role="textbox" aria-label="Following" inputmode="numeric" data-field="following" data-count data-placeholder="0"></b><span>following</span></li>
+              </ul>
+            </div>
+          </div>
+          <p class="ig-bio" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Bio" data-field="bio" data-placeholder="Add a bio"></p>
+          <div class="ig-buttons" aria-hidden="true"><span>Follow</span><span>Message</span></div>
+          <div class="ig-highlights" id="highlights" aria-hidden="true"></div>
+          <div class="ig-tabs" aria-hidden="true">
+            <span class="on"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span>
+            <span><svg viewBox="0 0 24 24"><path d="M3 7.5A4.5 4.5 0 0 1 7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5zM3.4 8h17.2M10 11.2v6l5-3z"/></svg></span>
+            <span><svg viewBox="0 0 24 24"><path d="M10 18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-5l-2 3zM12 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg></span>
+          </div>
+          <ol class="grid" id="grid" aria-label="Posts. Enter opens options, Space picks a photo up to move it with the arrow keys."></ol>
+          <div class="grid-empty" id="gridEmpty" hidden>
+            <p>No photos yet.</p>
+            <label class="btn btn-ink" for="addMore">Add photos</label>
+          </div>
+          <div class="grid-wait" id="gridWait" hidden role="status">
+            <p id="waitText">Making posts from the page. This takes up to 40 seconds.</p>
+            <div class="ghost" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
         </div>
-        <p class="try-error" id="tryError" role="alert" hidden></p>
-        <p class="try-alt">No link to hand? <a href="profile.html">Open the sample profile</a>, or <a href="settings.html#add">start from your own photos</a>.</p>
-        <p class="try-status" id="tryStatus" role="status"></p>
-      </form>
+      </div>
     </div>
-    <figure class="phone">
-      <img src="img/sample-phone.jpg" width="390" height="844" alt="The sample profile on a phone: header, avatar, three highlights and a grid of drawn landscapes">
-    </figure>
-  </section>
 
-  <section class="cuts" aria-labelledby="cutsTitle">
-    <div class="cuts-copy">
-      <h2 id="cutsTitle">Cuts land between lines, never through them</h2>
-      <p>The capture measures every line of text on the page before it slices anything. Each cut goes into a gap, preferably a wide one between paragraphs or cards, so no post opens on half a sentence.</p>
-      <p>The top of the page becomes the header. Every heading starts a new post, and the slices under that heading become one carousel. Pages with plenty of photos get one post per photo instead, with the card around it as the second slide.</p>
-      <p class="small">Shown here: the test article that ships with the code, captured at phone width.</p>
-    </div>
-    <figure class="cuts-demo">
-      <div class="demo-head">
-        <img src="img/demo/header.jpg" alt="Header crop: the blue masthead of the article, its title and navigation links" loading="lazy">
-        <figcaption>Header: the top of the page, cut under the navigation</figcaption>
-      </div>
-      <ol class="demo-slices">
-        <li><img src="img/demo/slice-1.jpg" alt="Slice 1: the Morning heading and its first paragraph" loading="lazy"><span>1 of 3</span></li>
-        <li><img src="img/demo/slice-2.jpg" alt="Slice 2: an illustration and its caption" loading="lazy"><span>2 of 3</span></li>
-        <li><img src="img/demo/slice-3.jpg" alt="Slice 3: the rest of the Morning section" loading="lazy"><span>3 of 3</span></li>
-      </ol>
-      <figcaption class="demo-note">The “Morning” section becomes one carousel of three slides</figcaption>
-    </figure>
-  </section>
-
-  <section class="edit" aria-labelledby="editTitle">
-    <h2 id="editTitle">Then make it yours</h2>
-    <dl class="edit-list">
-      <div><dt>Swap a photo</dt><dd>Replace any post or any slide inside a carousel with a picture from your phone.</dd></div>
-      <div><dt>Add and remove</dt><dd>Drop in new photos as single posts or as one carousel. Delete what does not fit.</dd></div>
-      <div><dt>Mark the format</dt><dd>Every post starts as a carousel. Switch it to a photo, a video or a reel; reels also get their own tab.</dd></div>
-      <div><dt>Reorder</dt><dd>Move posts and slides earlier or later until the rows read well together.</dd></div>
-    </dl>
-    <a class="button" href="settings.html">Open settings</a>
-  </section>
-
-  <section class="where" aria-labelledby="whereTitle">
-    <h2 id="whereTitle">What stays where</h2>
-    <div class="where-cols">
-      <div>
-        <h3>In your browser</h3>
-        <p>Your posts, photos, captions and settings. Photos are kept in the browser's own database, so nothing is uploaded when you add them. Export everything as one file to move it to another device.</p>
-      </div>
-      <div>
-        <h3>On the capture service</h3>
-        <p>Only the page address you paste. A headless browser opens it, cuts the images and sends them back. Results stay in memory for ten minutes so a repeat capture is quick, then they are gone. No accounts, no database, no AI models.</p>
-      </div>
+    <!-- Thumb bar (phones) -->
+    <div class="thumbbar">
+      <button type="button" class="tb" data-undo disabled aria-label="Undo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Undo</span>
+      </button>
+      <label class="tb tb-main" for="addMore">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add photos</span>
+      </label>
+      <button type="button" class="tb" id="moreBtn" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>More</span>
+      </button>
     </div>
   </section>
 </main>
 
-<footer class="footer">
-  <a class="brand" href="./"><span class="sun sun-mini" aria-hidden="true"></span>Clearday</a>
-  <a href="profile.html">Preview</a>
-  <a href="settings.html">Settings</a>
-  <a href="https://github.com/icemanbuilds/instagram-profile-clone">Source code</a>
-  <p class="note">An independent preview tool. Not affiliated with Instagram or Meta. Sample images are drawn by the project's own code.</p>
-</footer>
+<input class="visually-hidden" type="file" id="addFiles" accept="image/*" multiple tabindex="-1">
+<input class="visually-hidden" type="file" id="addMore" accept="image/*" multiple tabindex="-1">
+<input class="visually-hidden" type="file" id="avatarFile" accept="image/*" tabindex="-1">
+<input class="visually-hidden" type="file" id="replaceFile" accept="image/*" tabindex="-1">
+<input class="visually-hidden" type="file" id="openCopy" accept=".json,application/json" tabindex="-1">
+
+<!-- Tile options -->
+<dialog class="sheet" id="tileSheet" aria-labelledby="tileTitle">
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <h2 id="tileTitle">Photo 1</h2>
+      <button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="crop" id="crop" tabindex="0" role="application" aria-label="Crop. Drag the photo, or use the arrow keys, to choose what shows in the grid.">
+      <img id="cropImg" alt="" draggable="false">
+    </div>
+    <p class="crop-hint">Drag the photo to choose what shows in the grid.</p>
+    <label class="zoom"><span>Zoom</span><input type="range" id="zoom" min="1" max="3" step=".05" value="1"></label>
+    <div class="moves">
+      <button type="button" class="btn" data-move="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>Move earlier</button>
+      <button type="button" class="btn" data-move="1">Move later<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    </div>
+    <fieldset class="kind">
+      <legend>Show it as</legend>
+      <label><input type="radio" name="kind" value="carousel"><span>Post</span></label>
+      <label><input type="radio" name="kind" value="reel"><span>Reel</span></label>
+      <label><input type="radio" name="kind" value="video"><span>Video</span></label>
+    </fieldset>
+    <div class="sheet-actions">
+      <label class="btn" for="replaceFile">Replace photo</label>
+      <button type="button" class="btn btn-danger" id="removeBtn">Remove</button>
+    </div>
+    <button type="button" class="btn btn-ink btn-wide" data-close>Done</button>
+  </div>
+</dialog>
+
+<!-- More (phones) -->
+<dialog class="sheet" id="moreSheet" aria-labelledby="moreTitle">
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <h2 id="moreTitle">More</h2>
+      <button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <nav class="more-list" aria-label="More">
+      <button type="button" data-act="link">Make a grid from a web page</button>
+      <a href="import.html">Import from Instagram</a>
+      <button type="button" data-act="save">Save a copy to this device</button>
+      <label for="openCopy">Open a saved copy</label>
+      <button type="button" data-act="example">Show the example</button>
+      <button type="button" data-act="clear">Start over</button>
+      <a href="settings.html">All settings</a>
+    </nav>
+  </div>
+</dialog>
+
+<!-- Link (inside the workspace) -->
+<dialog class="sheet" id="linkSheet" aria-labelledby="linkTitle">
+  <form class="sheet-body" id="linkForm2" autocomplete="off">
+    <div class="sheet-head">
+      <h2 id="linkTitle">Make a grid from a web page</h2>
+      <button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <p class="sheet-note">Clearday takes a picture of the page and cuts it into posts. This replaces the photos here; Undo brings them back.</p>
+    <label class="visually-hidden" for="linkUrl2">Web page link</label>
+    <input id="linkUrl2" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="yourportfolio.com">
+    <button type="submit" class="btn btn-ink btn-wide">Make a grid</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button type="button" id="toastUndo" hidden>Undo</button></div>
+<p class="visually-hidden" id="announce" aria-live="assertive"></p>
 
 <script src="js/config.js"></script>
 <script src="js/store.js"></script>
 <script src="js/api.js"></script>
-<script src="js/landing.js"></script>
+<script src="js/app.js"></script>
 <script src="js/offline.js"></script>
 </body>
 </html>

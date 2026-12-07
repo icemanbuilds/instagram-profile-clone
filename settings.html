@@ -18,9 +18,7 @@
 <header class="bar">
   <a class="brand" href="./"><span class="sun sun-mini" aria-hidden="true"></span>Clearday</a>
   <nav aria-label="Pages">
-    <a href="profile.html">Preview</a>
-    <a href="import.html">Import</a>
-    <a href="settings.html" aria-current="page">Settings</a>
+    <a href="./">Back to your grid</a>
   </nav>
 </header>
 
@@ -29,8 +27,8 @@
     <a href="#posts">Posts</a>
     <a href="#profile">Profile</a>
     <a href="#highlights">Highlights</a>
-    <a href="#setup">Setup file</a>
-    <a href="#service">Capture service</a>
+    <a href="#setup">Saved copies</a>
+    <a href="#service">Web page grids</a>
   </nav>
 
   <main id="main">
@@ -54,7 +52,7 @@
         <p class="hint">Add photos makes one post per photo. Add one carousel puts every selected photo in a single post.</p>
       </div>
       <ol class="post-grid" id="postGrid"></ol>
-      <p class="empty-note" id="postsEmpty" hidden>No posts yet. Add photos above, or capture a page from the <a href="profile.html">preview</a>.</p>
+      <p class="empty-note" id="postsEmpty" hidden>No posts yet. Add photos above, or make a grid from a web page on <a href="./">your grid</a>.</p>
     </section>
 
     <section id="profile" class="panel" aria-labelledby="profileTitle">
@@ -73,7 +71,7 @@
           </div>
         </div>
         <div class="media-field wide">
-          <span class="label">Header image (top of the captured page)</span>
+          <span class="label">Header image (top of the web page)</span>
           <div class="header-edit"><img id="headerPreview" alt="Current header image"><span id="headerNone">None</span></div>
           <div class="row">
             <label class="button quiet" for="headerFile"><span data-icon="swap"></span>Replace</label>
@@ -94,7 +92,7 @@
     <section id="highlights" class="panel" aria-labelledby="hlTitle">
       <div class="panel-head">
         <h2 id="hlTitle">Highlights</h2>
-        <p>The circles under the bio. A capture names them after the page's sections.</p>
+        <p>The circles under the bio. A web page grid names them after the page's sections.</p>
       </div>
       <ul class="hl-list" id="hlList"></ul>
       <label class="button" for="hlAdd"><span data-icon="plus"></span>Add highlight</label>
@@ -103,12 +101,12 @@
 
     <section id="setup" class="panel" aria-labelledby="setupTitle">
       <div class="panel-head">
-        <h2 id="setupTitle">Setup file</h2>
-        <p>Your posts and photos live only in this browser. Export them to a file to move to another device or keep a copy.</p>
+        <h2 id="setupTitle">Saved copies</h2>
+        <p>Your photos live only in this browser. Save a copy as a file to keep it safe or move it to another device.</p>
       </div>
       <div class="row">
-        <button type="button" class="button primary" id="exportBtn"><span data-icon="download"></span>Export setup</button>
-        <label class="button" for="importFile"><span data-icon="upload"></span>Import setup</label>
+        <button type="button" class="button primary" id="exportBtn"><span data-icon="download"></span>Save a copy</button>
+        <label class="button" for="importFile"><span data-icon="upload"></span>Open a saved copy</label>
         <input class="visually-hidden" type="file" id="importFile" accept="application/json,.json">
       </div>
       <div class="row danger-row">
@@ -119,11 +117,11 @@
 
     <section id="service" class="panel" aria-labelledby="serviceTitle">
       <div class="panel-head">
-        <h2 id="serviceTitle">Capture service</h2>
-        <p>Only “paste a page address” needs a server: it opens the page in a headless browser and returns cropped images. It keeps nothing and runs no AI models. Everything else on this page works offline.</p>
+        <h2 id="serviceTitle">Web page grids</h2>
+        <p>Only “paste a web page link” uses a server: it opens the page, takes its picture and sends back the posts. It keeps nothing. Everything else works offline. Change this only if you run your own copy.</p>
       </div>
       <form class="row service-form" id="serviceForm">
-        <div class="field grow"><label for="fEndpoint">Service address</label><input type="url" id="fEndpoint" inputmode="url" placeholder="Default for this site" spellcheck="false" autocapitalize="off"></div>
+        <div class="field grow"><label for="fEndpoint">Server address</label><input type="url" id="fEndpoint" inputmode="url" placeholder="Default for this site" spellcheck="false" autocapitalize="off"></div>
         <button type="submit" class="button">Save and test</button>
       </form>
       <p class="service-status" id="serviceStatus" role="status"></p>
