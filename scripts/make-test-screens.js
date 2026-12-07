@@ -1,4 +1,6 @@
-/* Renders profile screenshots of the bundled sample profile (phone top, phone
+/* Note: renders the profile preview as it was before REFINE_2 (commit c110ab4); the
+   committed fixtures came from that version. Kept for reference.
+ Renders profile screenshots of the bundled sample profile (phone top, phone
    scrolled to the grid, desktop, phone in dark mode) for the grid-detection
    tests. Needs the app running locally. Run: node scripts/make-test-screens.js [base] */
 const path = require('node:path');

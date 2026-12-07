@@ -1,6 +1,8 @@
-# Clearday: any web page as a profile grid
+# Clearday: see your grid before you post
 
-Paste a link. Clearday opens the page in a headless browser, keeps the top of the page as the profile header, cuts the rest into posts laid out in a three-column profile grid, and lets you edit every post in your browser: swap a photo, add or remove photos, mark a post as a photo, video or reel (carousel is the default), reorder, caption, save and tag.
+Add your photos and they appear at once in a phone-shaped Instagram-style profile, three to a row. Drag to reorder (long press on touch), tap a photo to move, crop, replace or remove it, and tap the name, bio or numbers to change them. Undo covers every change. Everything stays in your browser.
+
+Two secondary ways in: **paste a web page link** (a small server photographs the page and cuts it into posts) and **Import from Instagram** (screenshots, your Instagram download, or an experimental bookmark button; all read in the browser). The design reasoning behind this screen is in [docs/refine-2.md](docs/refine-2.md).
 
 - **Live app (GitHub Pages):** https://icemanbuilds.github.io/instagram-profile-clone/
 - **Capture service:** see [DEPLOY.md](DEPLOY.md) for the current address and how it is hosted.
@@ -9,7 +11,7 @@ Paste a link. Clearday opens the page in a headless browser, keeps the top of th
 
 | Phone | Desktop |
 | --- | --- |
-| ![Landing on a phone](docs/screens/landing-phone.jpg) | ![Profile grid on desktop](docs/screens/gov-desktop-grid.jpg) |
+| ![Photos added on a phone](docs/screens/refine-2/02-photos-added-390.jpg) | ![The grid on desktop](docs/screens/refine-2/08-grid-1440.jpg) |
 
 More screenshots, from the end-to-end check against the public site, are in [docs/screens](docs/screens).
 
@@ -18,7 +20,7 @@ More screenshots, from the end-to-end check against the public site, are in [doc
 ```
 browser (static app)                      capture service (one endpoint)
 --------------------                      -------------------------------
-landing / profile / settings              POST /api/capture {url, wide}
+one screen + settings + import            POST /api/capture {url, wide}
 posts + photos in IndexedDB     ── url ─▶ headless Chromium renders the page at 390px
 settings in localStorage                  measures every line of text, picks cuts in gaps
 export / import a .json file   ◀─ jpg ──  returns header + posts as JPEG data URLs
@@ -37,7 +39,7 @@ Cookie and consent banners, fixed chat bubbles and repeated sticky headers are r
 
 ## Instagram profiles
 
-Instagram refuses captures from servers (login wall or HTTP 429), so pasting an instagram.com address skips the capture and opens a chooser with three routes on **import.html**. All three run entirely in the browser and work with the capture service down.
+Instagram refuses captures from servers (login wall or HTTP 429), so pasting an instagram.com link skips the server and shows one line pointing to **Import from Instagram** (import.html), which offers three routes, screenshots first. All three run entirely in the browser and work with the capture service down.
 
 1. **Screenshots.** Pick screenshots of a profile from the phone gallery. `public/js/gridcut.js` finds the grid with plain pixel analysis: the background colour, the band of picture rows, background-coloured gutter columns that split the width into three equal columns, then gutter rows; partial rows at the screen edge are dropped. The top of the first screenshot becomes the header and the largest disc-shaped blob in it becomes the profile photo. Every box can be dragged or nudged by hand. Tiles that appear in more than one screenshot (overlapping scroll positions) are imported once, matched by an 8x8 colour thumbnail. Tested on rendered screenshots of the sample profile (phone light and dark, desktop), not on real Instagram screenshots.
 2. **Data export ZIP.** The "Download your information" ZIP (JSON or HTML) is opened in the browser by `public/js/zip.js` (a small ZIP reader written for this project, using the built-in `DecompressionStream`; handles ZIP64) and parsed by `public/js/igexport.js`: username, name, bio, website, profile photo, follower and following counts, posts newest first, carousels kept as carousels, reels and videos marked (videos get a still frame). Instagram's escaped UTF-8 text is repaired. **Tested on synthetic exports** built by `scripts/make-synthetic-export.js` to follow Instagram's documented folder layout (current and older), **not on a real export**.
@@ -86,9 +88,9 @@ A CI workflow (`check`, `test`, server smoke test) is ready in `deploy/github-ac
 
 ```
 public/            static app (GitHub Pages serves this folder)
-  index.html       landing
-  profile.html     profile preview
-  settings.html    editor
+  index.html       the app: start screen and the grid (js/app.js, css/app.css)
+  profile.html     old address, forwards to index.html
+  settings.html    all settings (captions, carousels, highlights, saved copies, server address)
   import.html      Instagram routes: screenshots, data export ZIP, bookmarklet
   js/ css/ img/    no build step
 server/            capture service (server.js, capture.js, regions.js, network.js)

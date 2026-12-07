@@ -134,7 +134,7 @@
     return {
       version: 2, sample: true,
       source: {url: '', mode: 'sample', capturedAt: ''},
-      profile: {username: 'clear.day.sample', name: 'Sample profile', bio: 'Drawn skies for trying the editor.\nReplace these with your own photos in Settings.',
+      profile: {username: 'clear.day.sample', name: 'Sample profile', bio: 'Drawn skies for trying the editor.\nReplace these with your own photos.',
         link: '', followers: '', following: '', avatar: 'sample:1', header: null, wideHeader: null, showHeader: true, background: '#ffffff'},
       posts,
       highlights: [
@@ -168,6 +168,9 @@
   }
 
   const listeners = new Set();
+  // Images still needed by something outside the doc (an undo step) are kept.
+  const held = new Set();
+  function hold(ids) { held.clear(); for (const id of ids) held.add(id); }
   async function save(doc) {
     doc.updatedAt = new Date().toISOString();
     memory.doc = structuredClone(doc);
@@ -185,11 +188,12 @@
     const p = doc.profile;
     for (const id of [p.avatar, p.header, p.wideHeader]) if (id) ids.add(id);
     for (const post of doc.posts) for (const s of post.slides) ids.add(s);
-    for (const h of doc.highlights) if (h.cover) ids.add(h.cover);
+    for (const h of doc.highlights || []) if (h.cover) ids.add(h.cover);
     return ids;
   }
   async function collectGarbage(doc) {
     const keep = referencedImages(doc);
+    for (const id of held) keep.add(id);
     for (const id of [...memory.images.keys()]) if (!keep.has(id)) memory.images.delete(id);
     if (usingMemory) return;
     const keys = await tx(['images'], 'readonly', t => reqValue(t.objectStore('images').getAllKeys()));
@@ -247,6 +251,6 @@
     };
   }
 
-  window.Store = {TYPES, DEFAULT_TYPE, load, save, onSave, reset, putImage, getImage, imageUrl, prepareUpload, uid,
+  window.Store = {TYPES, DEFAULT_TYPE, load, save, hold, referencedImages, onSave, reset, putImage, getImage, imageUrl, prepareUpload, uid,
     exportSetup, importSetup, fromCapture, readPrefs, writePrefs, sampleDoc, get persistent() { return !usingMemory; }};
 })();

@@ -34,3 +34,17 @@
   .shot-canvas { max-width: 360px; }
   .bm-steps { grid-template-columns: 1fr; }
 }
+
+/* each route is one line until opened */
+.route { padding: 0; }
+.route > summary { list-style: none; cursor: pointer; display: grid; gap: 4px; padding: 20px 48px 20px 0; position: relative; min-height: 44px; }
+.route > summary::-webkit-details-marker { display: none; }
+.route > summary::after { content: ""; position: absolute; right: 8px; top: 28px; width: 12px; height: 12px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); }
+.route[open] > summary::after { transform: rotate(225deg); top: 34px; }
+.route-title { font-family: var(--serif); font-size: clamp(24px, 5vw, 30px); line-height: 1.15; }
+.route-line { color: var(--ink-2); max-width: 60ch; }
+.route-more { max-width: 64ch; margin-bottom: 18px; }
+.route[open] { padding-bottom: 28px; }
+.other-route { margin-top: 28px; }
+
+.import-page .settings-wrap { grid-template-columns: minmax(0, 760px); justify-content: center; }

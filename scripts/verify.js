@@ -34,14 +34,21 @@ async function settle(page) {
         // The public service rate-limits captures; wait out a limit instead of failing.
         for (let attempt = 1; ; attempt++) {
           await page.goto(base, {waitUntil: 'domcontentloaded'});
-          await page.fill('#tryUrl', url);
-          await page.click('.try button[type=submit]');
-          await page.waitForURL(/profile\.html/);
-          await page.waitForFunction(() => !document.querySelector('#loading') || document.querySelector('#loading').hidden, null, {timeout: 120000});
-          if (!(await page.isVisible('#error'))) break;
-          const message = await page.textContent('#errorText');
-          if (!/Too many|busy|limit/i.test(message) || attempt >= 6) throw Error(`${url} at ${size}: ${message}`);
-          console.log(`  rate limited (${message.trim()}), waiting 65s`);
+          // From the start screen when it shows, otherwise from More in the workspace.
+          if (await page.isVisible('#start')) {
+            await page.click('#linkToggle');
+            await page.fill('#linkUrl', url);
+            await page.click('#linkForm button[type=submit]');
+          } else {
+            await page.evaluate(() => document.querySelector('[data-act=link]').click());
+            await page.fill('#linkUrl2', url);
+            await page.click('#linkForm2 button[type=submit]');
+          }
+          await page.waitForFunction(() => document.querySelector('#gridWait').hidden, null, {timeout: 120000});
+          const msg = await page.evaluate(() => [...document.querySelectorAll('.line-msg')].filter(e => !e.hidden).map(e => e.textContent).join(' '));
+          if (!msg) break;
+          if (!/Too many/i.test(msg) || attempt >= 6) throw Error(`${url} at ${size}: ${msg}`);
+          console.log(`  rate limited (${msg.trim()}), waiting 65s`);
           await page.waitForTimeout(65000);
         }
         const tiles = await page.locator('#grid .tile').count();
@@ -50,11 +57,11 @@ async function settle(page) {
         await settle(page);
         const n = name(url);
         await page.screenshot({path: path.join(outDir, `${n}-${size}.jpg`), quality: 80});
-        await page.locator('.tabs').evaluate(el => el.scrollIntoView());
+        await page.locator('.ig-tabs').evaluate(el => el.scrollIntoView());
         await settle(page);
         await page.screenshot({path: path.join(outDir, `${n}-${size}-grid.jpg`), quality: 80});
         await page.locator('#grid .tile').first().click();
-        await page.locator('#viewer[open]').waitFor();
+        await page.locator('#tileSheet[open]').waitFor();
         await settle(page);
         await page.screenshot({path: path.join(outDir, `${n}-${size}-post.jpg`), quality: 80});
         await page.keyboard.press('Escape');

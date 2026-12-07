@@ -24,7 +24,7 @@
   }
   async function finish(doc, message) {
     await Store.save(doc);
-    location.href = 'profile.html?imported=' + encodeURIComponent(message);
+    location.href = './?imported=' + encodeURIComponent(message);
   }
   function emptyDoc(sourceMode) {
     return {
@@ -342,11 +342,11 @@
     try {
       data = await IgExport.readExport(file);
     } catch (e) {
-      status.textContent = e.message + ' Make sure you picked the ZIP Instagram sent, not a folder or a single file inside it.';
+      status.textContent = e.message + ' Pick the file Instagram sent you as it is, not a folder or one file from inside it.';
       return;
     }
     if (!data.posts.length) {
-      status.textContent = 'No posts were found in this ZIP. If Instagram split your export into several parts, pick the part that contains the "media" folder.';
+      status.textContent = 'No posts were found in this file. If Instagram sent several parts, pick the part that holds your photos.';
       for (const n of data.notes) notes.insertAdjacentHTML('beforeend', '<li></li>'), notes.lastChild.textContent = n;
       return;
     }
@@ -474,7 +474,7 @@
       if (id.startsWith('remote:')) remote++;
       doc.posts.push(post([id], ['reel', 'video', 'carousel', 'photo'].includes(p.type) ? p.type : Store.DEFAULT_TYPE, cleanText(p.alt, 600)));
     }
-    if (!doc.posts.length) { status.textContent = 'The bookmarklet sent no usable pictures. Scroll your grid so the posts load, then run it again.'; return; }
+    if (!doc.posts.length) { status.textContent = 'No pictures arrived. Scroll your Instagram grid so the posts load, then press the button again.'; return; }
     if (remote) sessionStorage.setItem('clearday.importNotes', JSON.stringify([remote + ' pictures could not be copied from Instagram and are kept as links. Those links stop working after a few days; replace these posts in Settings before then.']));
     await finish(doc, doc.posts.length + ' posts from your Instagram tab' + (remote ? ' (' + remote + ' as links)' : ''));
   }
@@ -486,7 +486,7 @@
       try { e.source.postMessage({type: 'clearday-received'}, e.origin); } catch { /* opener gone */ }
       if (handled) return;
       handled = true;
-      receiveBookmarklet(e.data).catch(err => { $('#bmStatus').textContent = 'Import failed: ' + err.message; handled = false; });
+      receiveBookmarklet(e.data).catch(err => { $('#bmStatus').textContent = 'The import stopped: ' + err.message; handled = false; });
     });
     $('#bmStatus').textContent = 'Waiting for your Instagram tab…';
     document.getElementById('bookmarklet').scrollIntoView();
@@ -495,7 +495,7 @@
   // =====================================================================
   function init() {
     $('#shotFiles').addEventListener('change', e => { pickShots(e.target.files); e.target.value = ''; });
-    $('#shotImport').addEventListener('click', () => importShots().catch(err => { $('#shotStatus').textContent = 'Import failed: ' + err.message; $('#shotImport').disabled = false; }));
+    $('#shotImport').addEventListener('click', () => importShots().catch(err => { $('#shotStatus').textContent = 'The import stopped: ' + err.message; $('#shotImport').disabled = false; }));
     $('#shotClear').addEventListener('click', () => { shots.length = 0; renderShots(); $('#shotStatus').textContent = ''; });
     $('#exportFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importExport(f); });
 
@@ -503,9 +503,17 @@
     link.href = bookmarkletUrl();
     link.addEventListener('click', e => { e.preventDefault(); toast('Drag this button to your bookmarks bar, or use Copy on a phone. It runs on your Instagram profile tab.'); });
     $('#bmCopy').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(bookmarkletUrl()); toast('Bookmarklet code copied. Paste it as the address of a new bookmark.'); }
+      try { await navigator.clipboard.writeText(bookmarkletUrl()); toast('Button code copied. Paste it as the address of a new bookmark.'); }
       catch { prompt('Copy this code and paste it as the address of a new bookmark:', bookmarkletUrl()); }
     });
+    // Open the route named in the address (#screenshots, #export, #bookmarklet).
+    const openRoute = () => {
+      const id = location.hash === '#from-bookmarklet' ? 'bookmarklet' : location.hash.slice(1);
+      const el = id && document.getElementById(id);
+      if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); }
+    };
+    openRoute();
+    addEventListener('hashchange', openRoute);
     if (location.hash === '#from-bookmarklet') listenForBookmarklet();
     addEventListener('scroll', () => $('.bar').classList.toggle('scrolled', scrollY > 4), {passive: true});
   }

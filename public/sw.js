@@ -1,7 +1,7 @@
 /* Offline shell: caches the app files only. Captures and uploads never enter this cache. */
-const VERSION = 'clearday-v2-2';
-const FILES = ['./', 'index.html', 'profile.html', 'settings.html', 'import.html', 'css/import.css', 'js/zip.js', 'js/igexport.js', 'js/gridcut.js', 'js/import.js', 'css/day.css', 'css/profile.css',
-  'js/config.js', 'js/icons.js', 'js/store.js', 'js/api.js', 'js/profile.js', 'js/settings.js', 'js/landing.js', 'js/offline.js',
+const VERSION = 'clearday-v3-1';
+const FILES = ['./', 'index.html', 'profile.html', 'settings.html', 'import.html', 'css/import.css', 'js/zip.js', 'js/igexport.js', 'js/gridcut.js', 'js/import.js', 'css/day.css', 'css/app.css', 'css/settings.css',
+  'js/config.js', 'js/icons.js', 'js/store.js', 'js/api.js', 'js/app.js', 'js/settings.js', 'js/offline.js',
   'img/icon.svg', 'img/sample-phone.jpg', ...Array.from({length: 9}, (_, i) => 'img/sample/' + (i + 1) + '.jpg')];
 
 self.addEventListener('install', event => {

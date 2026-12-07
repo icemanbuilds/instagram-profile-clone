@@ -27,12 +27,13 @@ const state = page => page.evaluate(async () => { const d = await Store.load(); 
     let captureCalls = 0;
     page.on('request', r => { if (r.url().includes('/api/capture')) captureCalls++; });
     await page.goto(base, {waitUntil: 'networkidle'});
-    await page.fill('#tryUrl', 'https://www.instagram.com/natgeo/');
-    await page.click('.try button[type=submit]');
-    await page.waitForSelector('#walled:not([hidden])');
+    await page.click('#linkToggle');
+    await page.fill('#linkUrl', 'https://www.instagram.com/natgeo/');
+    await page.click('#linkForm button[type=submit]');
+    await page.waitForSelector('#startMsg:not([hidden])');
     assert.equal(captureCalls, 0);
     await shot(page, `instagram-chooser-${size}`);
-    log.push(`${size}: instagram.com address -> route chooser, ${captureCalls} capture requests`);
+    log.push(`${size}: instagram.com link -> one-line message pointing to Import from Instagram, ${captureCalls} server requests`);
 
     // Screenshot import.
     await page.goto(new URL('import.html', base).href, {waitUntil: 'networkidle'});
@@ -43,12 +44,12 @@ const state = page => page.evaluate(async () => { const d = await Store.load(); 
     await settle(page);
     await shot(page, `screenshots-editor-${size}`);
     await page.click('#shotImport');
-    await page.waitForURL(/profile\.html/);
+    await page.waitForURL(u => !/import\.html/.test(String(u)));
     await settle(page);
     let s = await state(page);
     assert.equal(s.posts.length, 9);
     await shot(page, `screenshots-result-${size}`);
-    await page.locator('.tabs').evaluate(el => el.scrollIntoView());
+    await page.locator('.ig-tabs').evaluate(el => el.scrollIntoView());
     await settle(page);
     await shot(page, `screenshots-result-grid-${size}`);
     log.push(`${size}: screenshot import -> ${s.posts.length} posts (6 repeats skipped), header and avatar set`);
@@ -56,7 +57,7 @@ const state = page => page.evaluate(async () => { const d = await Store.load(); 
     // Export ZIP import.
     await page.goto(new URL('import.html', base).href, {waitUntil: 'networkidle'});
     await page.setInputFiles('#exportFile', path.join(fx, 'instagram-export-synthetic.zip'));
-    await page.waitForURL(/profile\.html/, {timeout: 30000});
+    await page.waitForURL(u => !/import\.html/.test(String(u)), {timeout: 30000});
     await settle(page);
     s = await state(page);
     assert.equal(s.user, 'clear.day.synthetic');
@@ -64,14 +65,10 @@ const state = page => page.evaluate(async () => { const d = await Store.load(); 
     await page.waitForTimeout(2800);   // let the import toast clear
     await shot(page, `export-result-${size}`);
     await page.locator('#grid .tile').nth(4).click();
-    await page.locator('#viewer[open]').waitFor();
+    await page.locator('#tileSheet[open]').waitFor();
     await settle(page);
-    await shot(page, `export-carousel-post-${size}`);
+    await shot(page, `export-tile-options-${size}`);
     await page.keyboard.press('Escape');
-    await page.click('[data-tab="reels"]');
-    await settle(page);
-    await page.locator('.tabs').evaluate(el => el.scrollIntoView());
-    await shot(page, `export-reels-tab-${size}`);
     log.push(`${size}: export ZIP import -> ${s.posts.join(', ')}; followers ${s.followers}`);
 
     // Bookmarklet against a stand-in profile at an instagram.com origin.
@@ -91,7 +88,7 @@ const state = page => page.evaluate(async () => { const d = await Store.load(); 
     const popupP = context.waitForEvent('page');
     await page.evaluate(src => { (0, eval)(src); }, code.replace(/^javascript:/, ''));
     const popup = await popupP;
-    await popup.waitForURL(/profile\.html/, {timeout: 30000});
+    await popup.waitForURL(u => !/import\.html/.test(String(u)), {timeout: 30000});
     await settle(popup);
     s = await state(popup);
     assert.equal(s.posts.length, 9);

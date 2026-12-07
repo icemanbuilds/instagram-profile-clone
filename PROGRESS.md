@@ -46,3 +46,11 @@ Instagram import routes, all in the browser, nothing new on Oracle, no LLM, and 
 - Published: main pushed, gh-pages republished (build "built").
 - Verified on the live Pages app at 390 and 1440 (scripts/verify-routes.js, docs/screens/routes-2/): chooser with 0 capture requests; screenshot import 9 posts (6 repeats skipped), header and avatar set; export import reel, carousel 2, video, photo, carousel 3, photo, 128 followers; bookmarklet 9 posts handed from https://www.instagram.com to https://icemanbuilds.github.io. No page errors.
 - Not tested: real Instagram screenshots, a real export, the bookmarklet on the live instagram.com site.
+
+## REFINE_2 (2026-12-07): simpler to use and understand
+REFINE_1 was stopped before any of its work was committed; REFINE_2 replaced its direction. Notes, skill use (frontend-design followed; EasyUI not usable without React or new installs, so applied by hand), what changed and what is not verified: docs/refine-2.md.
+- One screen (index.html, js/app.js, css/app.css). The start state has one action, "Add your photos" (pick or drag in). "Or paste a web page link", "Import from Instagram" and "look at an example" sit below it, smaller.
+- Photos show at once in a phone-shaped profile. Reorder by drag (mouse), long press (touch) or keyboard (Space, arrows). Tap a photo to move, crop (drag plus zoom), show as post/reel/video, replace or remove it. Username, name, bio and counts are edited in place. Undo covers every change, and removed photos' images are kept while an undo step needs them.
+- One-line errors with the next step; designed empty and waiting states; 44px targets; bottom thumb bar on phones; phone centred with actions beside it at 1440; light and dark.
+- Import from Instagram: each route is one line that opens when tapped, screenshots recommended. Settings is reached from More, in plain wording. profile.html forwards to the new screen.
+- Tests 36/36 (new tests/app.browser.test.js, 7 tests). No LLM, nothing spent, nothing new on Oracle.

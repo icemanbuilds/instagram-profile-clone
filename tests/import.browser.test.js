@@ -65,7 +65,7 @@ test('screenshot import cuts the grid, skips repeated tiles, keeps header and av
   await page.locator('.shot').nth(1).waitFor();
   await page.fill('#shotUsername', 'shots.test');
   await page.click('#shotImport');
-  await page.waitForURL(/profile\.html/);
+  await page.waitForURL(u => !/import\.html/.test(String(u)));
   const w = await workspace(page);
   assert.equal(w.username, 'shots.test');
   assert.ok(w.header && w.avatar);
@@ -79,7 +79,7 @@ test('data export import (JSON layout) keeps carousels, reels, videos and counts
   const {context, page, errors} = await freshPage();
   await page.goto(base + 'import.html');
   await page.setInputFiles('#exportFile', path.join(fixtures, 'instagram-export-synthetic.zip'));
-  await page.waitForURL(/profile\.html/, {timeout: 30000});
+  await page.waitForURL(u => !/import\.html/.test(String(u)), {timeout: 30000});
   const w = await workspace(page);
   assert.equal(w.username, 'clear.day.synthetic');
   assert.equal(w.name, 'Clear Day Café');
@@ -95,21 +95,25 @@ test('data export import (HTML layout) finds the posts', {skip, timeout: 60000},
   const {context, page} = await freshPage();
   await page.goto(base + 'import.html');
   await page.setInputFiles('#exportFile', path.join(fixtures, 'instagram-export-synthetic-html.zip'));
-  await page.waitForURL(/profile\.html/, {timeout: 30000});
+  await page.waitForURL(u => !/import\.html/.test(String(u)), {timeout: 30000});
   const w = await workspace(page);
   assert.equal(w.username, 'clear.day.synthetic');
   assert.deepEqual(w.posts.map(p => p[1]).sort(), [1, 1, 1, 2, 3]);
   await context.close();
 });
 
-test('pasting an instagram.com address skips capture and offers the import routes', {skip, timeout: 30000}, async () => {
+test('an instagram.com link does not call the server and points to Import from Instagram', {skip, timeout: 30000}, async () => {
   const {context, page} = await freshPage();
+  let calls = 0;
+  page.on('request', r => { if (r.url().includes('/api/capture')) calls++; });
   await page.goto(base);
-  await page.fill('#tryUrl', 'https://www.instagram.com/natgeo/');
-  await page.click('.try button[type=submit]');
-  await page.waitForSelector('#walled:not([hidden])');
-  assert.match(await page.textContent('#walled'), /Instagram blocks automated capture/);
-  assert.equal(await page.locator('#walled .routes a').count(), 4);
+  await page.click('#linkToggle');
+  await page.fill('#linkUrl', 'https://www.instagram.com/natgeo/');
+  await page.click('#linkForm button[type=submit]');
+  await page.waitForSelector('#startMsg:not([hidden])');
+  assert.match(await page.textContent('#startMsg'), /Instagram doesn't let other sites read its pages/);
+  assert.equal(await page.getAttribute('#startMsg a', 'href'), 'import.html');
+  assert.equal(calls, 0);
   await context.close();
 });
 
@@ -136,7 +140,7 @@ test('bookmarklet hands a profile from an instagram.com tab to Clearday', {skip,
   // Running a bookmark is the same as evaluating its javascript: body in the tab.
   await page.evaluate(src => { (0, eval)(src); }, code.replace(/^javascript:/, ''));
   const popup = await popupPromise;
-  await popup.waitForURL(/profile\.html/, {timeout: 30000});
+  await popup.waitForURL(u => !/import\.html/.test(String(u)), {timeout: 30000});
   const w = await workspace(popup);
   assert.equal(w.username, 'clear.day.mock');
   assert.equal(w.name, 'Clear Day Mock');
